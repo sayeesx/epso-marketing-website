@@ -4,19 +4,23 @@ import Breadcrumbs from '../../components/seo/Breadcrumbs.astro';
 import ProductGrid from '../../components/catalogue/ProductGrid.astro';
 import { sanityClient } from '../../lib/sanity';
 import { getAllProductsQuery, getRootCategoriesQuery } from '../../lib/queries';
+import { defaultCategories, defaultProducts } from '../../data/products';
 import type { Product, Category } from '../../types/index';
 
-let products: Product[] = [];
-let categories: Category[] = [];
+let sanityProducts: Product[] = [];
+let sanityCategories: Category[] = [];
 
 try {
-  [products, categories] = await Promise.all([
+  [sanityProducts, sanityCategories] = await Promise.all([
     sanityClient.fetch(getAllProductsQuery),
     sanityClient.fetch(getRootCategoriesQuery),
   ]);
 } catch {
-  // Sanity not configured yet
+  // Sanity not configured yet — fall back to local product catalogue
 }
+
+const products: Product[] = sanityProducts.length > 0 ? sanityProducts : defaultProducts;
+const categories: Category[] = sanityCategories.length > 0 ? sanityCategories : defaultCategories;
 
 const breadcrumbs = [
   { label: 'Home', href: '/' },
@@ -27,9 +31,9 @@ const breadcrumbs = [
   title="All Products"
   description="Browse all Epso products — food, snacks, home care and more."
 >
-  <section class="bg-white py-8 sm:py-10 lg:py-12">
+  <section class="bg-white pt-5 pb-10 sm:pt-6 sm:pb-12 lg:pt-8 lg:pb-14">
     <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-      <Breadcrumbs items={breadcrumbs} />
+      <Breadcrumbs items={breadcrumbs} srOnly={true} />
 
       <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-brand-200/70 pb-5">
         <h1 class="text-2xl sm:text-3xl font-medium tracking-tight text-brand-950">

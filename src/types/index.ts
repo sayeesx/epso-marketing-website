@@ -61,7 +61,9 @@ export interface Product {
   shortDescription?: string;
   description?: unknown[]; // Portable Text blocks
   mainImage?: SanityImageAsset;
+  imageUrl?: string;
   images?: SanityImageAsset[];
+  galleryUrls?: { url: string; alt: string }[];
   packagingSizes?: PackagingSize[];
   features?: ProductFeature[];
   ingredients?: string;

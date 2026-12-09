@@ -8,15 +8,21 @@ import ArrowButton from '@components/ui/ArrowButton.astro';
 import { sanityClient, sanityImageUrl } from '../../lib/sanity';
 import { getSiteUrl } from '../../lib/siteUrl';
 import { getProductBySlugQuery, getAllProductSlugsQuery } from '../../lib/queries';
+import { defaultProducts, getFallbackProductBySlug } from '../../data/products';
 import type { Product } from '../../types/index';
 
 export async function getStaticPaths() {
   try {
-    const slugs = await sanityClient.fetch(getAllProductSlugsQuery);
-    return (slugs as { slug: string }[]).map((s) => ({ params: { slug: s.slug } }));
+    const slugs = (await sanityClient.fetch(getAllProductSlugsQuery)) as { slug: string }[];
+    if (Array.isArray(slugs) && slugs.length > 0) {
+      return slugs.map((s) => ({ params: { slug: s.slug } }));
+    }
   } catch {
-    return [];
+    // Fall back to local catalogue slugs when Sanity has no published products yet
   }
+  return defaultProducts.map((p) => ({
+    params: { slug: typeof p.slug === 'string' ? p.slug : p.slug.current },
+  }));
 }
 
 const { slug } = Astro.params;
@@ -25,7 +31,11 @@ let product: Product | null = null;
 try {
   product = await sanityClient.fetch(getProductBySlugQuery, { slug });
 } catch {
-  // Could not fetch product
+  // Could not fetch product from Sanity
+}
+
+if (!product && slug) {
+  product = getFallbackProductBySlug(slug);
 }
 
 if (!product) {
@@ -55,9 +65,10 @@ const breadcrumbs = [
 ];
 
 const siteUrl = getSiteUrl(Astro.site);
+const fallbackImageSrc = product.imageUrl || '/assets/products/product-placeholder.svg';
 const productImageUrl = product.mainImage?.asset?._ref
   ? sanityImageUrl(product.mainImage, { width: 800, height: 800 })
-  : `${siteUrl}/assets/products/product-placeholder.svg`;
+  : `${siteUrl}${fallbackImageSrc}`;
 
 const productSchema = {
   '@context': 'https://schema.org',
@@ -95,7 +106,7 @@ const productSchema = {
       <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
         <!-- Product images -->
         <div>
-          <div class="aspect-square overflow-hidden rounded-2xl border border-white/80 bg-white/70 backdrop-blur-md shadow-glass p-2">
+          <div class="aspect-square overflow-hidden rounded-2xl border border-white/80 bg-white/80 backdrop-blur-md shadow-glass p-6">
             <SanityImage
               image={product.mainImage}
               alt={product.mainImage?.alt || product.name}
@@ -103,19 +114,36 @@ const productSchema = {
               height={600}
               loading="eager"
               fetchpriority="high"
-              class="h-full w-full object-cover rounded-xl"
+              placeholderSrc={fallbackImageSrc}
+              class="h-full w-full object-contain rounded-xl"
             />
           </div>
-          {product.images && product.images.length > 0 && (
+          {product.images && product.images.length > 0 ? (
             <div class="mt-3 grid grid-cols-4 gap-2">
               {product.images.slice(0, 4).map((img) => (
-                <div class="aspect-square overflow-hidden rounded-xl border border-white/70 bg-white/70 backdrop-blur-md p-1 shadow-xs">
+                <div class="aspect-square overflow-hidden rounded-xl border border-white/70 bg-white/80 backdrop-blur-md p-2 shadow-xs">
                   <SanityImage
                     image={img}
                     alt={img.alt || product!.name}
                     width={150}
                     height={150}
-                    class="h-full w-full object-cover rounded-lg"
+                    class="h-full w-full object-contain rounded-lg"
+                  />
+                </div>
+              ))}
+            </div>
+          ) : product.galleryUrls && product.galleryUrls.length > 0 && (
+            <div class="mt-3 grid grid-cols-4 gap-2">
+              {product.galleryUrls.slice(0, 4).map((img) => (
+                <div class="aspect-square overflow-hidden rounded-xl border border-white/70 bg-white/80 backdrop-blur-md p-2 shadow-xs">
+                  <img
+                    src={img.url}
+                    alt={img.alt}
+                    width={150}
+                    height={150}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-contain rounded-lg"
                   />
                 </div>
               ))}

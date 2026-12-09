@@ -268,13 +268,13 @@ const homepageStructuredData: Record<string, unknown>[] = [
           contentClass="grid grid-cols-1 md:grid-cols-12 items-center"
           contentStyle="background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,251,245,0.97) 38%, rgba(255,243,226,0.97) 72%, rgba(253,229,198,0.98) 100%);"
         >
-          <div class="md:col-span-7 p-8 sm:p-10 md:p-12 text-center md:text-left">
-            <h2 class="section-title text-2xl sm:text-3xl font-medium">{homepage?.brandIntroTitle || 'About Epso'}</h2>
-            <p class="section-subtitle mt-3 max-w-xl mx-auto md:mx-0">
+          <div class="md:col-span-7 px-5 pt-5 pb-2 sm:px-8 sm:pt-6 sm:pb-2 md:p-12 text-center md:text-left">
+            <h2 class="section-title !mb-1.5 md:!mb-3 text-xl sm:text-2xl md:text-3xl font-medium">{homepage?.brandIntroTitle || 'About Epso'}</h2>
+            <p class="section-subtitle mt-1.5 md:mt-3 text-sm md:text-base leading-snug md:leading-relaxed max-w-xl mx-auto md:mx-0">
               {homepage?.brandIntroText ||
                 'Epso is an Indian FMCG brand based in Cherukulamba, Malappuram, Kerala, making everyday food and home care products for homes across Kerala.'}
             </p>
-            <div class="mt-8">
+            <div class="hidden md:block mt-8">
               <a href="/about/" class="group btn-secondary inline-flex items-center gap-2.5 pr-3">
                 <span>Learn more about us</span>
                 <ArrowButton as="span" direction="right" size="sm" color="#1a202c" hoverColor="#eb8d35" />
@@ -283,7 +283,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
           </div>
 
           <div
-            class="md:col-span-5 relative h-full flex flex-col items-center justify-end px-6 pt-4 pb-5 md:pt-6 will-change-transform"
+            class="md:col-span-5 relative h-full flex flex-col items-center justify-end px-5 pt-1 pb-5 md:px-6 md:pt-6 md:pb-5 will-change-transform"
             data-parallax-speed="0.22"
           >
             <img
@@ -293,12 +293,18 @@ const homepageStructuredData: Record<string, unknown>[] = [
               width="1008"
               height="1047"
               loading="lazy"
-              class="w-48 sm:w-52 md:w-52 h-48 sm:h-52 md:h-52 object-fill select-none"
+              class="w-32 h-32 sm:w-36 sm:h-36 md:w-52 md:h-52 object-fill select-none"
             />
-            <div class="-mt-3 relative z-10 rounded-2xl border border-brand-200/90 bg-white/95 px-4 py-2 text-center shadow-xs backdrop-blur-sm">
+            <div class="-mt-2.5 md:-mt-3 relative z-10 rounded-xl md:rounded-2xl border border-brand-200/90 bg-white/95 px-3.5 py-1.5 md:px-4 md:py-2 text-center shadow-xs backdrop-blur-sm">
               <p class="text-xs font-semibold text-brand-950 leading-tight" data-tge-skip="true">Jabir T</p>
               <p class="text-[11px] font-medium text-brand-600 leading-tight" data-tge-skip="true">Founder, Epso Marketing</p>
               <p class="text-[10px] font-medium text-brand-500 leading-tight mt-0.5" data-tge-skip="true">Elected Member, Ponmala Grama Panchayat</p>
+            </div>
+            <div class="mt-3 md:hidden">
+              <a href="/about/" class="group btn-secondary inline-flex items-center gap-1.5 !px-3.5 !py-1.5 !pr-2 !text-xs">
+                <span>Learn more about us</span>
+                <ArrowButton as="span" direction="right" size="xs" color="#1a202c" hoverColor="#eb8d35" />
+              </a>
             </div>
           </div>
         </AnimatedBorder>

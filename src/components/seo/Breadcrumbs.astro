@@ -4,8 +4,9 @@ import { getSiteUrl } from '../../lib/siteUrl';
 
 interface Props {
   items: BreadcrumbItem[];
+  srOnly?: boolean;
 }
-const { items } = Astro.props;
+const { items, srOnly = false } = Astro.props;
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -20,7 +21,7 @@ const schema = {
   })),
 };
 ---
-<nav aria-label="Breadcrumb" class="mb-4">
+<nav aria-label="Breadcrumb" class={srOnly ? 'sr-only' : 'mb-4'}>
   <ol class="flex flex-wrap items-center gap-1.5 text-sm">
     {items.map((item, index) => (
       <li class="flex items-center gap-1.5">

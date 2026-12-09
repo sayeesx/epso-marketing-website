@@ -1,14 +1,58 @@
 ---
-// Flat, clean 2D scroll-follow ribbon vector stroke (zero shadow, zero 3D bevel).
-// - Starts off-screen (hidden start cap, never visible).
-// - Spans continuously from #what-we-make -> behind #about-epso-section -> behind #why-epso cards -> completely past the bottom of #site-footer.
-// - Smooth vertical theme gradient: Orange (#eb8d35) -> Sage (#cadab6) -> Light Grey (#a3a3a3).
+import fs from 'node:fs';
+import path from 'node:path';
+
+// Scroll-revealed icon trail using the 6 minimalist snack & packaging icons from
+// `public/Minimalist Snack and Packaging Icon Set.svg`.
+// - Follows the exact same continuous S-curve from #what-we-make -> behind #about-epso-section ->
+//   behind #why-epso cards -> past the bottom of #site-footer.
+// - Smooth vertical theme gradient synced to scroll/sections:
+//   Orange (#eb8d35) -> Sage (#cadab6) -> Light Grey (#a3a3a3).
+// - Reveals icons one by one along the scroll path (never all at once).
+
+const svgPath = path.resolve(process.cwd(), 'public/Minimalist Snack and Packaging Icon Set.svg');
+const rawSvg = fs.readFileSync(svgPath, 'utf8');
+const pathMatches = Array.from(rawSvg.matchAll(/<path\s+d="([^"]+)"\s+fill="([^"]+)"\/>/g));
+const allPaths = pathMatches.map((m) => m[1]);
+
+interface IconDef {
+  id: string;
+  d: string;
+  transform: string;
+}
+
+// Each icon combines its outer silhouette + interior cutout subpaths with fill-rule="evenodd"
+// so the icons render as pure transparent line-art without white background fills.
+const iconSpecs = [
+  { id: 'cookie', ids: [10, 32, 40, 33, 42, 34, 43, 35, 44, 37, 38], cx: 132, cy: 156.5, maxDim: 256 },
+  { id: 'twist', ids: [6, 15, 16, 17, 29, 30], cx: 374, cy: 155.5, maxDim: 253 },
+  { id: 'flower', ids: [4, 18, 19, 20, 21, 22, 23, 26], cx: 619.5, cy: 161, maxDim: 264 },
+  { id: 'box', ids: [2, 8, 9, 25, 27, 36, 39], cx: 895, cy: 162, maxDim: 254 },
+  { id: 'pack', ids: [7, 28, 12, 24], cx: 1151.5, cy: 161, maxDim: 258 },
+  { id: 'bottle', ids: [5, 31, 14, 11, 13], cx: 1375.5, cy: 152.5, maxDim: 285 },
+];
+
+const icons: IconDef[] = iconSpecs.map((spec) => {
+  const combinedD = spec.ids
+    .map((idx) => allPaths[idx])
+    .filter(Boolean)
+    .join(' ');
+  const normScale = (100 / spec.maxDim).toFixed(5);
+  return {
+    id: `epso-snack-icon-${spec.id}`,
+    d: combinedD,
+    transform: `scale(${normScale}) translate(${(-spec.cx).toFixed(1)} ${(-spec.cy).toFixed(1)})`,
+  };
+});
+
+const iconIds = icons.map((icon) => icon.id);
 ---
 <div
   id="epso-scroll-stroke-wrap"
   class="pointer-events-none absolute inset-x-0 z-[2] overflow-hidden"
   style="top: 0; height: 0;"
   aria-hidden="true"
+  data-icon-ids={JSON.stringify(iconIds)}
 >
   <svg
     id="epso-scroll-stroke-svg"
@@ -17,46 +61,58 @@
     class="block w-full h-full"
   >
     <defs>
-      <linearGradient id="epso-ribbon-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000">
-        <stop id="ribbon-stop-1" offset="0%" stop-color="#eb8d35" stop-opacity="0.18" />
-        <stop id="ribbon-stop-2" offset="42%" stop-color="#eb8d35" stop-opacity="0.16" />
-        <stop id="ribbon-stop-3" offset="52%" stop-color="#cadab6" stop-opacity="0.22" />
-        <stop id="ribbon-stop-4" offset="80%" stop-color="#cadab6" stop-opacity="0.20" />
-        <stop id="ribbon-stop-5" offset="87%" stop-color="#a3a3a3" stop-opacity="0.16" />
-        <stop id="ribbon-stop-6" offset="100%" stop-color="#a3a3a3" stop-opacity="0.14" />
-      </linearGradient>
+      {icons.map((icon) => (
+        <g id={icon.id} transform={icon.transform}>
+          <path d={icon.d} fill-rule="evenodd" clip-rule="evenodd" />
+        </g>
+      ))}
     </defs>
 
-    <path
-      id="epso-ribbon-body"
-      d=""
-      stroke="url(#epso-ribbon-grad)"
-      stroke-width="20"
-      stroke-linecap="butt"
-      stroke-linejoin="round"
-    />
+    <!-- Invisible S-curve guide path used to sample icon positions along the scroll ribbon -->
+    <path id="epso-ribbon-guide" d="" fill="none" stroke="none" />
+
+    <!-- Populated dynamically with individual icon instances revealed one by one on scroll -->
+    <g id="epso-icon-trail-layer"></g>
   </svg>
 </div>
 
 <script>
-  function initFullPageRibbon() {
+  function initFullPageIconRibbon() {
     const wrap = document.getElementById('epso-scroll-stroke-wrap');
-    const svg = document.getElementById('epso-scroll-stroke-svg');
-    const bodyPath = document.getElementById('epso-ribbon-body') as SVGPathElement | null;
-    const grad = document.getElementById('epso-ribbon-grad');
+    const svg = document.getElementById('epso-scroll-stroke-svg') as SVGSVGElement | null;
+    const guidePath = document.getElementById('epso-ribbon-guide') as SVGPathElement | null;
+    const trailLayer = document.getElementById('epso-icon-trail-layer') as SVGGElement | null;
     const startSection = document.getElementById('what-we-make');
     const whySection = document.getElementById('why-epso');
     const footerSection = document.getElementById('site-footer');
 
-    if (!wrap || !svg || !bodyPath || !grad || !startSection) return;
+    if (!wrap || !svg || !guidePath || !trailLayer || !startSection) return;
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const iconIds: string[] = JSON.parse(wrap.dataset.iconIds || '[]');
+    if (iconIds.length === 0) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const stop2 = document.getElementById('ribbon-stop-2');
-    const stop3 = document.getElementById('ribbon-stop-3');
-    const stop4 = document.getElementById('ribbon-stop-4');
-    const stop5 = document.getElementById('ribbon-stop-5');
 
-    let totalLen = 0;
+    interface GradientStop {
+      offset: number;
+      rgb: [number, number, number];
+      opacity: number;
+    }
+
+    interface IconNode {
+      el: SVGGElement;
+      x: number;
+      y: number;
+      rot: number;
+      baseScale: number;
+      baseOpacity: number;
+      startT: number;
+      revealSpan: number;
+      lastP: number;
+    }
+
+    let nodes: IconNode[] = [];
     let startDocY = 0;
     let targetProgress = 0;
     let currentProgress = 0;
@@ -66,9 +122,54 @@
       return Math.min(Math.max(v, 0), 1);
     }
 
-    function applyDashOffset(progress: number) {
-      if (!totalLen) return;
-      bodyPath!.style.strokeDashoffset = (totalLen * (1 - progress)).toFixed(1);
+    function sampleGradient(t: number, stops: GradientStop[]): { color: string; opacity: number } {
+      const clamped = clamp01(t);
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i];
+        const b = stops[i + 1];
+        if (clamped >= a.offset && clamped <= b.offset) {
+          const local = b.offset > a.offset ? (clamped - a.offset) / (b.offset - a.offset) : 0;
+          const r = Math.round(a.rgb[0] + (b.rgb[0] - a.rgb[0]) * local);
+          const g = Math.round(a.rgb[1] + (b.rgb[1] - a.rgb[1]) * local);
+          const bl = Math.round(a.rgb[2] + (b.rgb[2] - a.rgb[2]) * local);
+          const opacity = a.opacity + (b.opacity - a.opacity) * local;
+          return { color: `rgb(${r}, ${g}, ${bl})`, opacity };
+        }
+      }
+      const last = stops[stops.length - 1];
+      return {
+        color: `rgb(${last.rgb[0]}, ${last.rgb[1]}, ${last.rgb[2]})`,
+        opacity: last.opacity,
+      };
+    }
+
+    function applyScrollProgress(progress: number, force = false) {
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        const localP = clamp01((progress - node.startT) / node.revealSpan);
+        if (!force && Math.abs(localP - node.lastP) < 0.0015) continue;
+        node.lastP = localP;
+
+        if (localP <= 0.001) {
+          node.el.style.opacity = '0';
+          node.el.setAttribute(
+            'transform',
+            `translate(${node.x.toFixed(1)} ${node.y.toFixed(1)}) rotate(${(node.rot - 14).toFixed(1)}) scale(${(node.baseScale * 0.45).toFixed(4)})`
+          );
+          continue;
+        }
+
+        const eased = 1 - Math.pow(1 - localP, 3);
+        const scale = node.baseScale * (0.45 + 0.55 * eased);
+        const rot = node.rot - 14 * (1 - eased);
+        const opacity = node.baseOpacity * eased;
+
+        node.el.style.opacity = opacity.toFixed(3);
+        node.el.setAttribute(
+          'transform',
+          `translate(${node.x.toFixed(1)} ${node.y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${scale.toFixed(4)})`
+        );
+      }
     }
 
     function buildRibbonGeometry() {
@@ -88,24 +189,27 @@
       svg!.setAttribute('width', String(W));
       svg!.setAttribute('height', String(H));
 
-      const ribbonW = W < 640 ? 12 : W < 1024 ? 18 : 22;
-      bodyPath!.setAttribute('stroke-width', String(ribbonW));
-
-      grad!.setAttribute('y2', String(H));
-      if (whySection && stop2 && stop3 && stop4 && stop5) {
+      // Section-synced gradient stops matching original ribbon palette:
+      // Orange (#eb8d35) -> Sage (#cadab6) -> Light Grey (#a3a3a3)
+      let pWhyStart = 0.47;
+      let pFootStart = 0.84;
+      if (whySection) {
         const whyTop = whySection.getBoundingClientRect().top + window.scrollY - startDocY;
         const footerTop = footerSection
           ? footerSection.getBoundingClientRect().top + window.scrollY - startDocY
           : H * 0.85;
-
-        const pWhyStart = clamp01(whyTop / H);
-        const pFootStart = clamp01(footerTop / H);
-
-        stop2.setAttribute('offset', `${Math.max(0, (pWhyStart - 0.05) * 100).toFixed(1)}%`);
-        stop3.setAttribute('offset', `${Math.min(100, (pWhyStart + 0.03) * 100).toFixed(1)}%`);
-        stop4.setAttribute('offset', `${Math.max(0, (pFootStart - 0.04) * 100).toFixed(1)}%`);
-        stop5.setAttribute('offset', `${Math.min(100, (pFootStart + 0.02) * 100).toFixed(1)}%`);
+        pWhyStart = clamp01(whyTop / H);
+        pFootStart = clamp01(footerTop / H);
       }
+
+      const stops: GradientStop[] = [
+        { offset: 0, rgb: [235, 141, 53], opacity: 0.22 },
+        { offset: Math.max(0.01, pWhyStart - 0.05), rgb: [235, 141, 53], opacity: 0.2 },
+        { offset: Math.min(0.98, pWhyStart + 0.03), rgb: [202, 218, 182], opacity: 0.26 },
+        { offset: Math.max(0.02, pFootStart - 0.04), rgb: [202, 218, 182], opacity: 0.24 },
+        { offset: Math.min(0.99, pFootStart + 0.02), rgb: [163, 163, 163], opacity: 0.2 },
+        { offset: 1, rgb: [163, 163, 163], opacity: 0.17 },
+      ];
 
       const x = (r: number) => (W * r).toFixed(1);
       const y = (r: number) => (H * r).toFixed(1);
@@ -119,11 +223,66 @@
         `C ${x(0.92)} ${y(0.95)}, ${x(0.36)} ${y(0.97)}, -140 ${(H + 90).toFixed(1)}`,
       ].join(' ');
 
-      bodyPath!.setAttribute('d', d);
-      totalLen = bodyPath!.getTotalLength();
-      bodyPath!.style.strokeDasharray = `${totalLen}`;
+      guidePath!.setAttribute('d', d);
+      const totalLen = guidePath!.getTotalLength();
 
-      applyDashOffset(prefersReducedMotion ? 1 : currentProgress);
+      const iconPx = W < 640 ? 28 : W < 1024 ? 36 : 42;
+      const stepPx = W < 640 ? 70 : W < 1024 ? 92 : 108;
+      const margin = iconPx * 0.7;
+
+      const sampled: { x: number; y: number; rot: number }[] = [];
+      for (let dist = stepPx * 0.5; dist < totalLen; dist += stepPx) {
+        const pt = guidePath!.getPointAtLength(dist);
+        if (pt.x < -margin || pt.x > W + margin || pt.y < -margin || pt.y > H + margin) {
+          continue;
+        }
+        const prev = guidePath!.getPointAtLength(Math.max(0, dist - 8));
+        const next = guidePath!.getPointAtLength(Math.min(totalLen, dist + 8));
+        const dx = next.x - prev.x;
+        const dy = Math.max(Math.abs(next.y - prev.y), 12);
+        // Gentle upright tilt following the curve sweep so packaging & snacks never flip upside down
+        const tilt = Math.max(-22, Math.min(22, (dx / dy) * 10));
+        sampled.push({ x: pt.x, y: pt.y, rot: tilt });
+      }
+
+      const frag = document.createDocumentFragment();
+      const nextNodes: IconNode[] = [];
+      const count = sampled.length;
+      const revealSpan = Math.min(0.055, 1.35 / Math.max(count, 1));
+
+      for (let i = 0; i < count; i++) {
+        const item = sampled[i];
+        const iconId = iconIds[i % iconIds.length];
+        const { color, opacity } = sampleGradient(item.y / H, stops);
+
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('fill', color);
+        g.style.opacity = '0';
+
+        const use = document.createElementNS(SVG_NS, 'use');
+        use.setAttribute('href', `#${iconId}`);
+        g.appendChild(use);
+        frag.appendChild(g);
+
+        const startT = count > 1 ? (i / (count - 1)) * (1 - revealSpan) : 0;
+        nextNodes.push({
+          el: g,
+          x: item.x,
+          y: item.y,
+          rot: item.rot,
+          baseScale: iconPx / 100,
+          baseOpacity: opacity,
+          startT,
+          revealSpan,
+          lastP: -1,
+        });
+      }
+
+      trailLayer!.textContent = '';
+      trailLayer!.appendChild(frag);
+      nodes = nextNodes;
+
+      applyScrollProgress(prefersReducedMotion ? 1 : currentProgress, true);
     }
 
     function measureProgress() {
@@ -139,7 +298,7 @@
     function tick() {
       const diff = targetProgress - currentProgress;
       currentProgress += diff * 0.095;
-      applyDashOffset(currentProgress);
+      applyScrollProgress(currentProgress);
 
       if (Math.abs(diff) > 0.0005) {
         rafId = requestAnimationFrame(tick);
@@ -158,7 +317,7 @@
     buildRibbonGeometry();
     measureProgress();
     currentProgress = prefersReducedMotion ? 1 : targetProgress;
-    applyDashOffset(currentProgress);
+    applyScrollProgress(currentProgress, true);
 
     let resizeTimer: number | null = null;
     function scheduleRebuild() {
@@ -193,8 +352,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFullPageRibbon);
+    document.addEventListener('DOMContentLoaded', initFullPageIconRibbon);
   } else {
-    initFullPageRibbon();
+    initFullPageIconRibbon();
   }
 </script>

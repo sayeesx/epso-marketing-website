@@ -1,7 +1,7 @@
 ---
 interface Props {
   direction?: 'left' | 'right';
-  size?: 'lg' | 'md' | 'sm';
+  size?: 'lg' | 'md' | 'sm' | 'xs';
   color?: string;
   hoverColor?: string;
   href?: string;
@@ -26,6 +26,7 @@ const scaleMap = {
   lg: { px: 76, scale: 1 },
   md: { px: 48, scale: 48 / 76 },
   sm: { px: 38, scale: 38 / 76 },
+  xs: { px: 28, scale: 28 / 76 },
 };
 const { px, scale } = scaleMap[size];
 
