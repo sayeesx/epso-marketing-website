@@ -261,7 +261,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
     )}
 
     <!-- Brand introduction with AnimatedBorder -->
-    <section id="about-epso-section" class="relative z-10 py-10 md:py-14 bg-transparent">
+    <section id="about-epso-section" class="relative z-10 pt-10 pb-6 md:pt-14 md:pb-8 bg-transparent">
       <div class="container-site will-change-transform" data-parallax-speed="0.16">
         <AnimatedBorder
           color="#eb8d35"
@@ -351,6 +351,11 @@ const homepageStructuredData: Record<string, unknown>[] = [
         return Math.min(Math.max(v, 0), 1);
       }
 
+      function smooth01(v: number) {
+        const t = clamp01(v);
+        return t * t * (3 - 2 * t);
+      }
+
       function mixRgb(a: RGB, b: RGB, t: number): RGB {
         return [
           a[0] + (b[0] - a[0]) * t,
@@ -392,7 +397,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
 
         if (!isBannerActive && whatWeMakeEl) {
           const wRect = whatWeMakeEl.getBoundingClientRect();
-          const wT = clamp01((viewH * 0.95 - wRect.top) / (viewH * 0.55));
+          const wT = smooth01((viewH * 0.95 - wRect.top) / (viewH * 0.55));
           col = mixRgb(col, COL_WHITE, wT);
         } else {
           col = [...COL_WHITE];
@@ -400,21 +405,21 @@ const homepageStructuredData: Record<string, unknown>[] = [
 
         if (aboutSec) {
           const aboutRect = aboutSec.getBoundingClientRect();
-          const aboutT = clamp01((viewH * 0.95 - aboutRect.top) / (viewH * 0.7));
+          const aboutT = smooth01((viewH * 0.98 - aboutRect.top) / (viewH * 0.65));
           col = mixRgb(col, COL_IVORY, aboutT);
         }
 
         if (whySec) {
           const whyRect = whySec.getBoundingClientRect();
-          // Blend into Sage completely before Why Choose Epso enters the viewport (eliminates pale white fade)
-          const whyT = clamp01((viewH * 1.44 - whyRect.top) / (viewH * 0.34));
+          // Pull Sage upward smoothly right after About Epso across a generous smoothstep span (no white fade)
+          const whyT = smooth01((viewH * 1.62 - whyRect.top) / (viewH * 0.72));
           col = mixRgb(col, COL_SAGE, whyT);
         }
 
         if (footerEl) {
           const footRect = footerEl.getBoundingClientRect();
           // Smoothly melt sage into exact footer charcoal (#0b0d0c) as footer rises into view
-          const footT = clamp01((viewH * 0.96 - footRect.top) / (viewH * 0.52));
+          const footT = smooth01((viewH * 1.04 - footRect.top) / (viewH * 0.58));
           col = mixRgb(col, COL_FOOTER, footT);
         }
 
