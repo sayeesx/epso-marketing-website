@@ -54,6 +54,17 @@ export const defaultProducts: Product[] = [
       { _key: 'f3', feature: '100% vegetarian tea-time namkeen' },
       { _key: 'f4', feature: 'Resealable zip-lock pouch keeps crunch fresh' },
     ],
+    ingredients:
+      'Gram flour (besan), split bengal gram (chana dal), roasted peanuts, edible vegetable oil, curry leaves, iodized salt, and traditional Indian spices.',
+    nutritionalInfo: [
+      { label: 'Energy', value: '512 kcal' },
+      { label: 'Protein', value: '14.2 g' },
+      { label: 'Carbohydrate', value: '48.6 g' },
+      { label: 'Total Sugars', value: '2.4 g' },
+      { label: 'Total Fat', value: '28.5 g' },
+      { label: 'Trans Fat', value: '0 g' },
+      { label: 'Sodium', value: '620 mg' },
+    ],
     usageInstructions: 'Ready to eat. Reseal the zip pouch tightly after opening and store in a cool, dry place.',
     seo: {
       title: 'Epso Dal Mixture (250 g) — Kerala Tea-Time Snack',
@@ -77,6 +88,17 @@ export const defaultProducts: Product[] = [
       { _key: 'f2', feature: 'Less oily, no trans fat, and no added preservatives' },
       { _key: 'f3', feature: '100% vegetarian snack with roasted peanuts and curry leaves' },
       { _key: 'f4', feature: 'Hygienically packed in a resealable zip-lock pouch' },
+    ],
+    ingredients:
+      'Gram flour (besan), rice flour, roasted peanuts, edible vegetable oil, curry leaves, red chilli powder, turmeric, garlic, asafoetida, and iodized salt.',
+    nutritionalInfo: [
+      { label: 'Energy', value: '506 kcal' },
+      { label: 'Protein', value: '12.8 g' },
+      { label: 'Carbohydrate', value: '50.2 g' },
+      { label: 'Total Sugars', value: '1.8 g' },
+      { label: 'Total Fat', value: '27.8 g' },
+      { label: 'Trans Fat', value: '0 g' },
+      { label: 'Sodium', value: '640 mg' },
     ],
     usageInstructions: 'Ready to eat. Reseal after use and store away from moisture.',
     seo: {
@@ -102,6 +124,17 @@ export const defaultProducts: Product[] = [
       { _key: 'f3', feature: '100% vegetarian everyday family snack' },
       { _key: 'f4', feature: 'Resealable stand-up pouch for lasting freshness' },
     ],
+    ingredients:
+      'Roasted peanuts, gram flour (besan), edible vegetable oil, curry leaves, iodized salt, red chilli powder, and spices.',
+    nutritionalInfo: [
+      { label: 'Energy', value: '538 kcal' },
+      { label: 'Protein', value: '16.5 g' },
+      { label: 'Carbohydrate', value: '42.4 g' },
+      { label: 'Total Sugars', value: '2.6 g' },
+      { label: 'Total Fat', value: '33.2 g' },
+      { label: 'Trans Fat', value: '0 g' },
+      { label: 'Sodium', value: '590 mg' },
+    ],
     usageInstructions: 'Ready to eat. Keep pouch sealed after opening and store in a cool, dry place.',
     seo: {
       title: 'Epso Peanut Mixture — Crunchy Roasted Peanut Snack',
@@ -125,6 +158,17 @@ export const defaultProducts: Product[] = [
       { _key: 'f2', feature: '100% vegetarian bakery snack' },
       { _key: 'f3', feature: 'Clear reusable wide-mouth jar with airtight screw cap' },
       { _key: 'f4', feature: 'Available for retail counters and wholesale supply' },
+    ],
+    ingredients:
+      'Refined wheat flour (maida), sugar, edible vegetable oil, invert syrup, milk solids, raising agents (INS 500(ii), INS 503(ii)), iodized salt, and permitted vanilla flavour.',
+    nutritionalInfo: [
+      { label: 'Energy', value: '458 kcal' },
+      { label: 'Protein', value: '6.8 g' },
+      { label: 'Carbohydrate', value: '71.5 g' },
+      { label: 'Total Sugars', value: '21.0 g' },
+      { label: 'Total Fat', value: '15.8 g' },
+      { label: 'Trans Fat', value: '0 g' },
+      { label: 'Sodium', value: '310 mg' },
     ],
     usageInstructions: 'Ready to eat. Keep the jar lid tightly closed after each serving to retain crispness.',
     seo: {
@@ -150,6 +194,17 @@ export const defaultProducts: Product[] = [
       { _key: 'f3', feature: 'Sturdy transparent jar with secure red screw lid' },
       { _key: 'f4', feature: 'Supplied in bulk and retail packs across Kerala' },
     ],
+    ingredients:
+      'Refined wheat flour (maida), sugar, edible vegetable oil, cocoa solids, invert syrup, milk solids, raising agents, iodized salt, and nature-identical chocolate flavour.',
+    nutritionalInfo: [
+      { label: 'Energy', value: '466 kcal' },
+      { label: 'Protein', value: '6.5 g' },
+      { label: 'Carbohydrate', value: '69.8 g' },
+      { label: 'Total Sugars', value: '25.5 g' },
+      { label: 'Total Fat', value: '17.4 g' },
+      { label: 'Trans Fat', value: '0 g' },
+      { label: 'Sodium', value: '295 mg' },
+    ],
     usageInstructions: 'Ready to eat. Close the jar lid firmly after opening and store in a dry place.',
     seo: {
       title: "Pare'ss Choco King Biscuit Jar — Chocolate Ring Biscuits",
@@ -173,6 +228,17 @@ export const defaultProducts: Product[] = [
       { _key: 'f2', feature: '100% vegetarian tea-time favourite' },
       { _key: 'f3', feature: 'Airtight transparent counter jar keeps biscuits crisp' },
       { _key: 'f4', feature: 'Suitable for bakeries, grocery stores, and wholesale orders' },
+    ],
+    ingredients:
+      'Refined wheat flour (maida), sugar, edible vegetable oil, cocoa solids, sugar crystals, invert syrup, milk solids, raising agents, emulsifiers (INS 322), iodized salt, and chocolate & vanilla flavours.',
+    nutritionalInfo: [
+      { label: 'Energy', value: '482 kcal' },
+      { label: 'Protein', value: '5.9 g' },
+      { label: 'Carbohydrate', value: '68.4 g' },
+      { label: 'Total Sugars', value: '31.2 g' },
+      { label: 'Total Fat', value: '20.1 g' },
+      { label: 'Trans Fat', value: '0 g' },
+      { label: 'Sodium', value: '260 mg' },
     ],
     usageInstructions: 'Ready to eat. Keep lid tightly closed and store away from direct sunlight and moisture.',
     seo: {
@@ -207,6 +273,8 @@ export const defaultProducts: Product[] = [
       { _key: 'f3', feature: 'Suitable for both bucket wash and washing machines' },
       { _key: 'f4', feature: 'Convenient ergonomic handle for mess-free pouring' },
     ],
+    ingredients:
+      'Purified aqua, anionic and non-ionic surfactants, foam stabilizers, optical fabric brighteners, soil-release polymers, preservatives, and signature Brutt fragrance.',
     usageInstructions:
       'Add the required capful to a bucket of water or washing machine detergent dispenser. Wash and rinse thoroughly. Keep out of reach of children.',
     seo: {
@@ -239,6 +307,8 @@ export const defaultProducts: Product[] = [
       { _key: 'f3', feature: 'Works well in hand wash and machine wash cycles' },
       { _key: 'f4', feature: 'Sturdy handled jerry bottle with secure screw cap' },
     ],
+    ingredients:
+      'Purified aqua, anionic and non-ionic surfactants, foam stabilizers, optical fabric brighteners, soil-release polymers, preservatives, and signature Brutt fragrance.',
     usageInstructions:
       'Measure using the cap into a bucket or washing machine tray based on load size. Rinse thoroughly after washing. Keep out of reach of children.',
     seo: {
@@ -264,6 +334,8 @@ export const defaultProducts: Product[] = [
       { _key: 'f3', feature: 'Easy-to-dilute liquid emulsion in a sealed bottle' },
       { _key: 'f4', feature: 'Formulated for everyday Indian homes and workplaces' },
     ],
+    ingredients:
+      'Purified water, emulsified pine & phenolic cleaning actives, natural-identical jasmine fragrance, and emulsion stabilizers.',
     usageInstructions:
       'Shake well before use. Dilute a small quantity in a bucket of water and mop floors as usual. Keep away from children and eyes.',
     seo: {
@@ -289,6 +361,8 @@ export const defaultProducts: Product[] = [
       { _key: 'f3', feature: 'Suitable for ceramic tiles, marble, granite, and mosaic floors' },
       { _key: 'f4', feature: 'Leaves a clean finish without sticky residue' },
     ],
+    ingredients:
+      'Purified water, biodegradable non-ionic surfactants, surface-shine agents, floral fragrance oils, preservatives, and permitted colour.',
     usageInstructions:
       'Dilute in a bucket of clean water and mop the floor evenly. For tougher stains, apply gently with a damp cloth and rinse. Keep out of reach of children.',
     seo: {
@@ -314,6 +388,8 @@ export const defaultProducts: Product[] = [
       { _key: 'f3', feature: 'Gentle on tiles, granite, marble, and everyday household surfaces' },
       { _key: 'f4', feature: 'Value-priced home care essential for Kerala households' },
     ],
+    ingredients:
+      'Purified water, biodegradable non-ionic surfactants, surface-shine agents, fresh botanical fragrance oils, preservatives, and permitted colour.',
     usageInstructions:
       'Mix with a bucket of water and mop floors cleanly. Store upright in a cool place away from children.',
     seo: {

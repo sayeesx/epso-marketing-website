@@ -10,7 +10,8 @@ const navLinks = [
 const currentPath = Astro.url.pathname;
 ---
 <header
-  class="sticky top-0 z-50 border-b border-white/35 bg-white/30 backdrop-blur-2xl shadow-[0_4px_24px_-4px_rgba(0,0,0,0.04)] transition-all duration-300"
+  id="site-header"
+  class="sticky top-0 z-50 border-b border-white/35 bg-white/80 backdrop-blur-2xl shadow-[0_4px_24px_-4px_rgba(0,0,0,0.04)] transition-all duration-300"
   style="-webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);"
 >
   <div class="container-site">
@@ -95,51 +96,54 @@ const currentPath = Astro.url.pathname;
     </nav>
   </div>
 
-  <!-- Mobile Menu -->
+  <!-- Mobile Menu Overlay (does not shift page content or let hero banner show through) -->
   <div
     id="mobile-menu"
-    class="hidden border-t border-white/35 bg-white/65 backdrop-blur-2xl animate-slide-down md:hidden shadow-lg"
-    style="-webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);"
+    class="hidden absolute inset-x-0 top-full z-50 md:hidden"
     aria-label="Mobile navigation"
   >
-    <div class="container-site py-4">
-      <ul class="flex flex-col gap-1" role="list">
-        {navLinks.map((link) => {
-          const isActive =
-            link.href === '/'
-              ? currentPath === '/'
-              : currentPath.startsWith(link.href);
-          return (
-            <li>
+    <div id="mobile-menu-backdrop" class="h-[100dvh] w-full bg-brand-950/35 backdrop-blur-sm">
+      <div class="border-t border-brand-200/70 bg-white shadow-[0_20px_44px_rgba(15,23,42,0.16)] animate-slide-down">
+        <div class="container-site py-4">
+          <ul class="flex flex-col gap-1" role="list">
+            {navLinks.map((link) => {
+              const isActive =
+                link.href === '/'
+                  ? currentPath === '/'
+                  : currentPath.startsWith(link.href);
+              return (
+                <li>
+                  <a
+                    href={link.href}
+                    class={`block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-brand-900/10 text-brand-950 font-bold'
+                        : 'text-brand-700 hover:bg-black/5 hover:text-brand-900'
+                    }`}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
+            <li class="mt-2 pt-2 border-t border-brand-200/50 flex flex-col gap-2">
               <a
-                href={link.href}
-                class={`block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-brand-900/10 text-brand-950 font-bold'
-                    : 'text-brand-700 hover:bg-black/5 hover:text-brand-900'
-                }`}
-                aria-current={isActive ? 'page' : undefined}
+                href="https://wa.me/919809665188"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary w-full text-sm text-center inline-flex items-center justify-center gap-2"
               >
-                {link.label}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#25D366" aria-hidden="true">
+                  <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.047-.344-1.781-.656-3.125-1.359-5.156-4.531-5.313-4.734-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.328-.313.516-.156.188-.328.422-.469.563-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.359 2.438 1.516.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.813.859 2.125 1.016.313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
+                </svg>
+                <span>Chat on WhatsApp</span>
               </a>
+              <a href="/contact/" class="btn-primary w-full text-sm text-center">Contact us</a>
             </li>
-          );
-        })}
-        <li class="mt-2 pt-2 border-t border-brand-200/50 flex flex-col gap-2">
-          <a
-            href="https://wa.me/919809665188"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-secondary w-full text-sm text-center inline-flex items-center justify-center gap-2"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#25D366" aria-hidden="true">
-              <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.953-.125-.453-.141-1.047-.344-1.781-.656-3.125-1.359-5.156-4.531-5.313-4.734-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.328-.313.516-.156.188-.328.422-.469.563-.156.156-.313.328-.141.641.172.313.781 1.297 1.672 2.094 1.156 1.031 2.125 1.359 2.438 1.516.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.813.859 2.125 1.016.313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
-            </svg>
-            <span>Chat on WhatsApp</span>
-          </a>
-          <a href="/contact/" class="btn-primary w-full text-sm text-center">Contact us</a>
-        </li>
-      </ul>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -147,23 +151,36 @@ const currentPath = Astro.url.pathname;
 <script>
   const btn = document.getElementById('mobile-menu-btn');
   const menu = document.getElementById('mobile-menu');
+  const backdrop = document.getElementById('mobile-menu-backdrop');
   const iconOpen = document.getElementById('menu-icon-open');
   const iconClose = document.getElementById('menu-icon-close');
 
-  btn?.addEventListener('click', () => {
-    const isOpen = menu?.classList.toggle('hidden') === false;
+  function setMenuOpen(isOpen: boolean) {
+    if (!menu || !btn) return;
+    menu.classList.toggle('hidden', !isOpen);
     btn.setAttribute('aria-expanded', String(isOpen));
     iconOpen?.classList.toggle('hidden', isOpen);
     iconClose?.classList.toggle('hidden', !isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  }
+
+  btn?.addEventListener('click', () => {
+    const currentlyOpen = !menu?.classList.contains('hidden');
+    setMenuOpen(!currentlyOpen);
+  });
+
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) setMenuOpen(false);
+  });
+
+  menu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setMenuOpen(false));
   });
 
   // Close menu on resize to desktop
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 768) {
-      menu?.classList.add('hidden');
-      btn?.setAttribute('aria-expanded', 'false');
-      iconOpen?.classList.remove('hidden');
-      iconClose?.classList.add('hidden');
+      setMenuOpen(false);
     }
   });
 </script>

@@ -94,6 +94,7 @@ export const getProductBySlugQuery = `
     packagingSizes,
     features,
     ingredients,
+    nutritionalInfo,
     usageInstructions,
     isFeatured,
     "category": category->{

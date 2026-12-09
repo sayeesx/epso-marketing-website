@@ -52,6 +52,11 @@ export interface ProductFeature {
   feature: string;
 }
 
+export interface NutritionalRow {
+  label: string;
+  value: string;
+}
+
 export interface Product {
   _id: string;
   _type: 'product';
@@ -67,6 +72,7 @@ export interface Product {
   packagingSizes?: PackagingSize[];
   features?: ProductFeature[];
   ingredients?: string;
+  nutritionalInfo?: NutritionalRow[];
   usageInstructions?: string;
   isFeatured?: boolean;
   isPublished?: boolean;
