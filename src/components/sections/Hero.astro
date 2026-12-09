@@ -132,11 +132,11 @@ const hasBanners = banners.length > 0;
       >
         <div
           id="hero-banner-viewport"
-          class="group/banner relative mx-auto w-full max-w-[1920px] aspect-[4/3] min-h-[250px] sm:aspect-[16/9] lg:aspect-[12/5] lg:max-h-[76vh] overflow-hidden bg-[#FFF9F2] select-none touch-pan-y cursor-grab active:cursor-grabbing"
+          class="group/banner relative mx-auto w-full max-w-[1920px] aspect-[4/3] min-h-[250px] sm:aspect-[16/9] lg:aspect-[12/5] lg:max-h-[76vh] overflow-hidden bg-white select-none touch-pan-y cursor-grab active:cursor-grabbing"
         >
           {banners.map((slide, idx) => (
             <article
-              class={`hero-banner-slide absolute inset-0 w-full h-full overflow-hidden bg-[#FFF9F2] ${idx === 0 ? 'is-active' : ''}`}
+              class={`hero-banner-slide absolute inset-0 w-full h-full overflow-hidden bg-white ${idx === 0 ? 'is-active' : ''}`}
               data-slide-index={idx}
               aria-hidden={idx === 0 ? 'false' : 'true'}
             >
@@ -238,7 +238,7 @@ const hasBanners = banners.length > 0;
       </div>
     )}
 
-    <!-- MOTION.DEV PURE GPU SILK-CLOUD CURTAIN LAYERS (clip-path only, zero SVG raster lag) -->
+    <!-- MOTION.DEV PURE GPU SILK-CLOUD CURTAIN LAYERS (clean neutral white/pearl, zero orange vignette) -->
     <div
       id="hero-curtain-layer"
       class="pointer-events-none absolute inset-0 z-30 overflow-hidden invisible"
@@ -247,12 +247,12 @@ const hasBanners = banners.length > 0;
       <div
         id="hero-silk-1"
         class="absolute inset-0 will-change-[clip-path]"
-        style="clip-path: inset(100% 0% 0% 0%); background: linear-gradient(180deg, #FDE8CE 0%, #FFF4E6 52%, #FFFFFF 100%);"
+        style="clip-path: inset(100% 0% 0% 0%); background: linear-gradient(180deg, #F4F6F9 0%, #FAFAFC 50%, #FFFFFF 100%);"
       ></div>
       <div
         id="hero-silk-2"
         class="absolute inset-0 will-change-[clip-path]"
-        style="clip-path: inset(100% 0% 0% 0%); background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFFCF8 65%, #FFF3E2 100%);"
+        style="clip-path: inset(100% 0% 0% 0%); background: #FFFFFF;"
       ></div>
     </div>
   </div>
@@ -505,6 +505,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.inset = 'auto';
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
+        heroSection!.style.background = '#FFFFFF';
         activeMode = 'banners';
         isTransitioning = false;
         setSlideActive(0);
@@ -543,6 +544,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.inset = 'auto';
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
+        heroSection!.style.background = '#FFFFFF';
         setSlideActive(0);
         window.dispatchEvent(new Event('epso:hero-layout-change'));
 
@@ -852,8 +854,8 @@ const hasBanners = banners.length > 0;
         float alpha = clamp(density * (0.82 + expand * 0.18) * edgeFade * partMask * scrollLighten * uVisibility * 0.85, 0.0, 0.85);
 
         vec3 sunCrest    = vec3(1.000, 1.000, 1.000);
-        vec3 smokeMid    = vec3(0.992, 0.976, 0.955);
-        vec3 smokeShadow = vec3(0.945, 0.910, 0.865);
+        vec3 smokeMid    = vec3(0.972, 0.978, 0.986);
+        vec3 smokeShadow = vec3(0.895, 0.912, 0.938);
 
         vec3 col = mix(sunCrest, smokeMid, density);
         col = mix(col, smokeShadow, clamp(scatter * 0.75, 0.0, 0.55));
