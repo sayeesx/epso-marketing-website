@@ -518,24 +518,36 @@ const hasBanners = banners.length > 0;
         }
       }
 
-      if (prefersReducedMotion || !curtainLayer || !silk1 || !silk2) {
+      function applyBannerStageState() {
         truckStage!.style.position = 'absolute';
         truckStage!.style.inset = '0';
         truckStage!.style.opacity = '0';
+        truckStage!.style.visibility = 'hidden';
         truckStage!.style.pointerEvents = 'none';
+
+        bannerStage!.classList.remove('pointer-events-none', 'absolute', 'inset-x-0', 'top-0', 'opacity-0');
+        bannerStage!.classList.add('relative', 'opacity-100');
         bannerStage!.style.position = 'relative';
         bannerStage!.style.inset = 'auto';
         bannerStage!.style.opacity = '1';
-        bannerStage!.classList.remove('pointer-events-none');
+        bannerStage!.style.visibility = 'visible';
+
         heroSection!.style.background = '#faf8f4';
         heroSection!.dataset.heroMode = 'banners';
+        setSlideActive(0);
+      }
+
+      if (prefersReducedMotion || !curtainLayer || !silk1 || !silk2) {
+        applyBannerStageState();
         activeMode = 'banners';
         isTransitioning = false;
-        setSlideActive(0);
+        window.dispatchEvent(new Event('epso:hero-layout-change'));
+        scheduleAutoplay(AUTO_INTERVAL_MS);
         return;
       }
 
       curtainLayer.style.visibility = 'visible';
+      let stageSwapped = false;
 
       try {
         // Phase A: Dual staggered silk-cloud curtains glide up smoothly over truck hero
@@ -570,18 +582,8 @@ const hasBanners = banners.length > 0;
         }
 
         // Swap DOM flow invisibly behind 100% solid silk-cloud veil
-        truckStage!.style.position = 'absolute';
-        truckStage!.style.inset = '0';
-        truckStage!.style.opacity = '0';
-        truckStage!.style.pointerEvents = 'none';
-
-        bannerStage!.style.position = 'relative';
-        bannerStage!.style.inset = 'auto';
-        bannerStage!.style.opacity = '1';
-        bannerStage!.classList.remove('pointer-events-none');
-        heroSection!.style.background = '#faf8f4';
-        heroSection!.dataset.heroMode = 'banners';
-        setSlideActive(0);
+        applyBannerStageState();
+        stageSwapped = true;
 
         // Phase B: Curtains lift away smoothly as container height pulls up and first banner de-zooms into frame
         const revealTasks: Promise<unknown>[] = [
@@ -621,6 +623,9 @@ const hasBanners = banners.length > 0;
       } catch {
         // Ensure clean final state if interrupted
       } finally {
+        if (!stageSwapped) {
+          applyBannerStageState();
+        }
         const heroShell = document.getElementById('hero-stage-shell');
         if (heroShell) {
           if (typeof heroShell.getAnimations === 'function') {
@@ -737,7 +742,7 @@ const hasBanners = banners.length > 0;
         isUserScrolling = false;
         if (activeMode === 'banners' && isHeroVisible) {
           scheduleAutoplay(POST_SCROLL_HOLD_MS);
-        } else if (activeMode === 'truck' && !isTransitioning && isHeroVisible && introTimer === null && !prefersReducedMotion) {
+        } else if (activeMode === 'truck' && !isTransitioning && isHeroVisible && introTimer === null) {
           introTimer = window.setTimeout(() => transitionToBanners(), INTRO_TRUCK_HOLD_MS);
         }
       }, 180);
@@ -771,11 +776,9 @@ const hasBanners = banners.length > 0;
     observer.observe(heroSection);
 
     // Trigger smooth Motion curtain reveal after initial Truck Hero (2s)
-    if (!prefersReducedMotion) {
-      introTimer = window.setTimeout(() => {
-        transitionToBanners();
-      }, INTRO_TRUCK_HOLD_MS);
-    }
+    introTimer = window.setTimeout(() => {
+      transitionToBanners();
+    }, INTRO_TRUCK_HOLD_MS);
 
     window.addEventListener('pagehide', () => {
       clearAutoplay();
@@ -794,7 +797,7 @@ const hasBanners = banners.length > 0;
       isUserScrolling = false;
       if (activeMode === 'banners' && isHeroVisible) {
         scheduleAutoplay(AUTO_INTERVAL_MS);
-      } else if (activeMode === 'truck' && !isTransitioning && introTimer === null && !prefersReducedMotion) {
+      } else if (activeMode === 'truck' && !isTransitioning && introTimer === null) {
         introTimer = window.setTimeout(() => transitionToBanners(), INTRO_TRUCK_HOLD_MS);
       }
     });

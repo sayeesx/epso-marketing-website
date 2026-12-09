@@ -58,7 +58,7 @@ const cards: SpotlightCard[] = [
       {cards.map((card) => (
         <a
           href={card.href}
-          class="group relative block aspect-square w-full overflow-hidden rounded-lg shadow-[0_14px_34px_rgba(24,20,16,0.08)] transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+          class="group relative block aspect-square w-full overflow-hidden rounded-lg bg-white shadow-[0_14px_34px_rgba(24,20,16,0.08)] transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
           aria-label={`${card.name} — ${card.ctaLabel}`}
         >
           {/* Photorealistic Studio Background */}
@@ -70,7 +70,7 @@ const cards: SpotlightCard[] = [
             height="1024"
             loading="lazy"
             decoding="async"
-            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.62] saturate-[0.88] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
 
           {/* Top-left Epso Brand Lockup */}
