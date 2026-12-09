@@ -133,6 +133,7 @@ const hasBanners = banners.length > 0;
         <div
           id="hero-banner-viewport"
           class="group/banner relative mx-auto w-full max-w-[1920px] aspect-[4/3] min-h-[250px] sm:aspect-[16/9] lg:aspect-[12/5] lg:max-h-[76vh] overflow-hidden bg-white select-none touch-pan-y cursor-grab active:cursor-grabbing"
+          style="-webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 76%, rgba(0,0,0,0.86) 86%, rgba(0,0,0,0.45) 94%, transparent 100%); mask-image: linear-gradient(to bottom, #000000 0%, #000000 76%, rgba(0,0,0,0.86) 86%, rgba(0,0,0,0.45) 94%, transparent 100%);"
         >
           {banners.map((slide, idx) => (
             <article
@@ -177,9 +178,10 @@ const hasBanners = banners.length > 0;
                 />
               </picture>
 
-              {/* Subtle bottom gradient for minimal dot visibility */}
+              {/* Smooth pure-white bottom feather divider melting seamlessly into What we make */}
               <div
-                class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 sm:h-18 bg-gradient-to-t from-black/25 via-black/5 to-transparent"
+                class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-16 sm:h-24"
+                style="background: linear-gradient(to top, #ffffff 0%, rgba(255,255,255,0.88) 34%, rgba(255,255,255,0.42) 68%, rgba(255,255,255,0) 100%);"
                 aria-hidden="true"
               ></div>
             </article>
@@ -214,7 +216,7 @@ const hasBanners = banners.length > 0;
           {/* Simple, minimal active dot selector */}
           {banners.length > 1 && (
             <div
-              class="absolute inset-x-0 bottom-3 sm:bottom-5 z-30 flex items-center justify-center gap-2"
+              class="absolute inset-x-0 bottom-4 sm:bottom-6 z-30 flex items-center justify-center gap-2"
               role="tablist"
               aria-label="Banner slides"
             >
@@ -225,10 +227,10 @@ const hasBanners = banners.length > 0;
                   data-dot-index={idx}
                   aria-label={`Banner ${idx + 1}: ${slide.alt}`}
                   aria-selected={idx === 0 ? 'true' : 'false'}
-                  class={`hero-dot h-1.5 rounded-full transition-all duration-500 ease-out ${
+                  class={`hero-dot h-1.5 rounded-full transition-all duration-500 ease-out ring-1 ring-white/70 ${
                     idx === 0
-                      ? 'w-6 bg-white shadow-xs is-active'
-                      : 'w-1.5 bg-white/55 hover:bg-white/85'
+                      ? 'w-6 bg-brand-900/80 shadow-xs is-active'
+                      : 'w-1.5 bg-brand-900/30 hover:bg-brand-900/60'
                   }`}
                 />
               ))}
@@ -360,10 +362,10 @@ const hasBanners = banners.length > 0;
         const active = i === index;
         dot.classList.toggle('is-active', active);
         dot.classList.toggle('w-6', active);
-        dot.classList.toggle('bg-white', active);
+        dot.classList.toggle('bg-brand-900/80', active);
         dot.classList.toggle('shadow-xs', active);
         dot.classList.toggle('w-1.5', !active);
-        dot.classList.toggle('bg-white/55', !active);
+        dot.classList.toggle('bg-brand-900/30', !active);
         dot.setAttribute('aria-selected', active ? 'true' : 'false');
       });
     }
@@ -506,6 +508,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
         heroSection!.style.background = '#FFFFFF';
+        heroSection!.dataset.heroMode = 'banners';
         activeMode = 'banners';
         isTransitioning = false;
         setSlideActive(0);
@@ -545,6 +548,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
         heroSection!.style.background = '#FFFFFF';
+        heroSection!.dataset.heroMode = 'banners';
         setSlideActive(0);
         window.dispatchEvent(new Event('epso:hero-layout-change'));
 
@@ -734,12 +738,13 @@ const hasBanners = banners.length > 0;
     );
   }
 
-  // ── Scroll-Only Volumetric Smoke Clouds between Hero & What We Make ─────────
+  // ── Scroll-Only Volumetric Smoke Clouds (Desktop Truck Hero only; pure white smooth scroll on Mobile & AdBanners) ──
   function initRealisticSmokeClouds() {
     const container = document.getElementById('hero-smoke-container');
     const hero = document.getElementById('hero-section');
     const whatWeMake = document.getElementById('what-we-make');
     if (!container || !hero) return;
+    if ((window.innerWidth || 1280) < 768) return;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -901,6 +906,15 @@ const hasBanners = banners.length > 0;
     }
 
     function onScroll() {
+      if (hero!.dataset.heroMode === 'banners') {
+        container!.style.opacity = '0';
+        container!.style.visibility = 'hidden';
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        return;
+      }
       targetScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
       if (targetScrollY > 2 && !rafId) {
         lastFrameTime = performance.now();
@@ -912,6 +926,13 @@ const hasBanners = banners.length > 0;
     window.addEventListener('touchmove', onScroll, { passive: true });
 
     function animateSmoke(now: number) {
+      if (hero!.dataset.heroMode === 'banners') {
+        uniforms.uVisibility.value = 0;
+        container!.style.opacity = '0';
+        container!.style.visibility = 'hidden';
+        rafId = 0;
+        return;
+      }
       const dt = Math.min((now - lastFrameTime) * 0.001, 0.05);
       lastFrameTime = now;
 

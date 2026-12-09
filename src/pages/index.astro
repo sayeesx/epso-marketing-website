@@ -247,7 +247,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
     <!-- Single continuous accurate-scale SVG stroke starting at What we make -> behind WhyEpso product cards -> into Footer -->
     <SvgFollowScroll />
 
-    <div id="section-what-we-make-wrap" class="relative z-10 will-change-transform" data-parallax-speed="0.14">
+    <div id="section-what-we-make-wrap" class="relative z-10 will-change-transform">
       <FeaturedCategories categories={displayCategories} />
     </div>
 
@@ -316,6 +316,8 @@ const homepageStructuredData: Record<string, unknown>[] = [
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const canvas = document.getElementById('home-scroll-canvas');
       const heroWrap = document.getElementById('home-hero-parallax');
+      const heroSectionEl = document.getElementById('hero-section');
+      const whatWeMakeWrap = document.getElementById('section-what-we-make-wrap');
       const aboutSec = document.getElementById('about-epso-section');
       const whySec = document.getElementById('why-epso');
       const footerEl = document.getElementById('site-footer');
@@ -374,11 +376,12 @@ const homepageStructuredData: Record<string, unknown>[] = [
         }
 
         // 3. Multi-section smooth RGB color blend:
-        //    Warm Hero Cream (#FFF8EE) -> White (What we make) -> Warm Ivory (About) -> Matte Sage (WhyEpso) -> Deep Charcoal (Footer)
+        //    Pure White when AdBanner is active (#FFFFFF) or Warm Cream (#FFF8EE) for initial Truck Hero -> White (What we make) -> Warm Ivory (About) -> Matte Sage (WhyEpso) -> Deep Charcoal (Footer)
         const whatWeMakeEl = document.getElementById('what-we-make');
-        let col: RGB = [...COL_HERO_WARM];
+        const isBannerActive = heroSectionEl?.dataset.heroMode === 'banners';
+        let col: RGB = isBannerActive ? [...COL_WHITE] : [...COL_HERO_WARM];
 
-        if (whatWeMakeEl) {
+        if (!isBannerActive && whatWeMakeEl) {
           const wRect = whatWeMakeEl.getBoundingClientRect();
           const wT = clamp01((viewH * 0.95 - wRect.top) / (viewH * 0.55));
           col = mixRgb(col, COL_WHITE, wT);
@@ -421,23 +424,33 @@ const homepageStructuredData: Record<string, unknown>[] = [
         document.body.style.backgroundColor = blendedCss;
 
         if (!prefersReducedMotion) {
-          // Hero smooth parallax + scale + fade-out hide on scroll
+          // Hero smooth fade-up when scrolling down & fade-down when scrolling back (pure white behind, zero overlap)
           const heroDiff = targetHeroP - currentHeroP;
-          currentHeroP += heroDiff * 0.11;
+          currentHeroP += heroDiff * 0.14;
           maxDelta = Math.max(maxDelta, Math.abs(heroDiff) * 100);
           if (heroWrap) {
             const easedHero = 1 - Math.pow(1 - currentHeroP, 2);
-            const heroY = easedHero * 96;
-            const heroScale = 1 - easedHero * 0.045;
+            const heroY = -easedHero * 28;
             const heroOpacity = Math.max(0, 1 - easedHero * 1.15);
-            heroWrap.style.transform = `translate3d(0, ${heroY.toFixed(1)}px, 0) scale(${heroScale.toFixed(4)})`;
+            heroWrap.style.transform = `translate3d(0, ${heroY.toFixed(1)}px, 0)`;
             heroWrap.style.opacity = `${heroOpacity.toFixed(3)}`;
             heroWrap.style.pointerEvents = heroOpacity < 0.08 ? 'none' : '';
           }
 
-          // Section-wise parallax
+          // Smooth "What we make" gentle glide-up on scroll down / glide-down on scroll back
+          if (whatWeMakeWrap) {
+            const liftY = -Math.min(currentHeroP, 1) * 14;
+            whatWeMakeWrap.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0)`;
+          }
+
+          // Section-wise parallax (desktop/tablet only for locked 60/120fps touch scroll on mobile)
+          const allowSectionParallax = (window.innerWidth || 1280) >= 768;
           for (let i = 0; i < parallaxItems.length; i++) {
             const item = parallaxItems[i];
+            if (!allowSectionParallax) {
+              item.el.style.transform = '';
+              continue;
+            }
             const diff = item.targetY - item.currentY;
             item.currentY += diff * 0.095;
             item.el.style.transform = `translate3d(0, ${item.currentY.toFixed(1)}px, 0)`;
@@ -465,6 +478,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
 
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onScroll, { passive: true });
+      window.addEventListener('epso:hero-layout-change', onScroll, { passive: true });
 
       window.addEventListener(
         'pagehide',
@@ -472,6 +486,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
           if (rafId) cancelAnimationFrame(rafId);
           window.removeEventListener('scroll', onScroll);
           window.removeEventListener('resize', onScroll);
+          window.removeEventListener('epso:hero-layout-change', onScroll);
         },
         { once: true }
       );
