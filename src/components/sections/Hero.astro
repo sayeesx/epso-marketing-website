@@ -179,10 +179,10 @@ const hasBanners = banners.length > 0;
                 />
               </picture>
 
-              {/* Smooth bottom feather melting seamlessly into the soft stone-white What we make canvas */}
+              {/* Smooth bottom feather melting into matte stone-sage What we make canvas */}
               <div
                 class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 sm:h-20"
-                style="background: linear-gradient(to top, #f5f4f0 0%, rgba(245,244,240,0.82) 34%, rgba(245,244,240,0.34) 68%, rgba(245,244,240,0) 100%);"
+                style="background: linear-gradient(to top, #e7e9e4 0%, rgba(231,233,228,0.82) 34%, rgba(231,233,228,0.34) 68%, rgba(231,233,228,0) 100%);"
                 aria-hidden="true"
               ></div>
             </article>
@@ -527,7 +527,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.inset = 'auto';
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
-        heroSection!.style.background = '#f5f4f0';
+        heroSection!.style.background = '#e7e9e4';
         heroSection!.dataset.heroMode = 'banners';
         activeMode = 'banners';
         isTransitioning = false;
@@ -567,7 +567,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.inset = 'auto';
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
-        heroSection!.style.background = '#f5f4f0';
+        heroSection!.style.background = '#e7e9e4';
         heroSection!.dataset.heroMode = 'banners';
         setSlideActive(0);
         window.dispatchEvent(new Event('epso:hero-layout-change'));
@@ -879,13 +879,13 @@ const hasBanners = banners.length > 0;
 
         float centerDist = abs(uv.x - 0.5) * 2.0;
         float partMask = mix(1.0, smoothstep(0.0, 0.90, centerDist + (1.0 - part) * 0.60 - 0.25), part);
-        float scrollLighten = 1.0 - smoothstep(0.10, 0.80, uScroll) * 0.72;
+        float scrollLighten = 1.0 - smoothstep(0.05, 0.55, uScroll) * 0.85;
 
-        float alpha = clamp(density * (0.72 + expand * 0.14) * edgeFade * partMask * scrollLighten * uVisibility * 0.42, 0.0, 0.42);
+        float alpha = clamp(density * (0.55 + expand * 0.12) * edgeFade * partMask * scrollLighten * uVisibility * 0.12, 0.0, 0.12);
 
-        vec3 sunCrest    = vec3(0.960, 0.958, 0.952);
-        vec3 smokeMid    = vec3(0.935, 0.938, 0.942);
-        vec3 smokeShadow = vec3(0.875, 0.885, 0.900);
+        vec3 sunCrest    = vec3(0.910, 0.914, 0.906);
+        vec3 smokeMid    = vec3(0.880, 0.885, 0.878);
+        vec3 smokeShadow = vec3(0.820, 0.828, 0.822);
 
         vec3 col = mix(sunCrest, smokeMid, density);
         col = mix(col, smokeShadow, clamp(scatter * 0.75, 0.0, 0.55));
@@ -972,7 +972,7 @@ const hasBanners = banners.length > 0;
       const progress = Math.min(Math.max(smoothScrollY / scrollSpan, 0), 1);
 
       const fadeIn = smoothstep(0.0, 0.03, progress);
-      const fadeOut = 1 - smoothstep(0.32, 0.78, progress);
+      const fadeOut = 1 - smoothstep(0.15, 0.45, progress);
       const vis = (smoothScrollY <= 1 && targetScrollY <= 1) || clampedCutoff <= 1 ? 0 : fadeIn * fadeOut;
 
       if (vis <= 0.005 && (targetScrollY <= 2 || clampedCutoff <= 1 || progress >= 0.995)) {

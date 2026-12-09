@@ -24,10 +24,10 @@ const defaultImage = isFood
 const imageSrc = category.imageUrl || defaultImage;
 ---
 {cardTheme === 'orange' ? (
-  <article class="relative flex flex-col h-full rounded-[28px] overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-[0_10px_26px_rgba(217,111,43,0.12)] hover:shadow-[0_14px_32px_rgba(217,111,43,0.18)] group" style="background: linear-gradient(145deg, #E88745 0%, #D96F2B 100%);">
-    <!-- Subtle background accent circle inspired by design reference -->
-    <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/[0.07] blur-xl" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute top-8 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-white/[0.05]" aria-hidden="true"></div>
+  <article class="relative flex flex-col h-full rounded-[28px] overflow-hidden border border-black/[0.06] transition-all duration-300 hover:-translate-y-1 shadow-none group" style="background: linear-gradient(145deg, #D98B5B 0%, #C77444 100%);">
+    <!-- Subtle muted accent circle -->
+    <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/[0.05] blur-xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute top-8 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-white/[0.04]" aria-hidden="true"></div>
 
     <a href={`/products/?category=${slug}`} class="relative z-10 flex flex-col h-full" aria-label={`Browse ${category.name}`}>
       <!-- Image container: Balanced size, accurately fitted, zero cropping (object-contain) -->
@@ -38,7 +38,7 @@ const imageSrc = category.imageUrl || defaultImage;
             alt={category.name}
             width={600}
             height={600}
-            class="h-full w-full max-h-full max-w-full object-contain filter drop-shadow-[0_10px_18px_rgba(0,0,0,0.11)] transition-transform duration-500 group-hover:scale-105"
+            class="h-full w-full max-h-full max-w-full object-contain filter drop-shadow-[0_6px_12px_rgba(0,0,0,0.08)] transition-transform duration-500 group-hover:scale-105"
             placeholderSrc={imageSrc}
           />
         ) : (
@@ -48,7 +48,7 @@ const imageSrc = category.imageUrl || defaultImage;
             title={`${category.name} - Epso Kerala FMCG`}
             width="600"
             height="600"
-            class="h-full w-full max-h-full max-w-full object-contain filter drop-shadow-[0_10px_18px_rgba(0,0,0,0.11)] transition-transform duration-500 group-hover:scale-105"
+            class="h-full w-full max-h-full max-w-full object-contain filter drop-shadow-[0_6px_12px_rgba(0,0,0,0.08)] transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
             decoding="async"
           />
@@ -59,13 +59,13 @@ const imageSrc = category.imageUrl || defaultImage;
       <div class="p-5 pt-1 sm:p-6 sm:pt-1 flex-1 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between gap-3">
-            <h3 class="font-medium text-white/95 text-xl sm:text-2xl tracking-tight">
+            <h3 class="font-medium text-[#FFF9F4] text-xl sm:text-2xl tracking-tight">
               {category.name}
             </h3>
-            <ArrowButton as="span" direction="right" size="md" color="#ffffff" hoverColor="#ffffff" />
+            <ArrowButton as="span" direction="right" size="md" color="#FFF9F4" hoverColor="#FFF9F4" />
           </div>
           {category.description && (
-            <p class="mt-2 text-white/85 text-sm sm:text-base leading-relaxed line-clamp-2">
+            <p class="mt-2 text-[#FFF4EB]/85 text-sm sm:text-base leading-relaxed line-clamp-2">
               {category.description}
             </p>
           )}
@@ -74,10 +74,10 @@ const imageSrc = category.imageUrl || defaultImage;
     </a>
   </article>
 ) : cardTheme === 'blue' ? (
-  <article class="relative flex flex-col h-full rounded-[28px] overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-[0_10px_26px_rgba(98,126,194,0.14)] hover:shadow-[0_14px_32px_rgba(98,126,194,0.20)] group" style="background: linear-gradient(145deg, #7A96D8 0%, #627EC2 100%);">
-    <!-- Subtle background accent circle -->
-    <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/10 blur-xl" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute top-8 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-white/[0.06]" aria-hidden="true"></div>
+  <article class="relative flex flex-col h-full rounded-[28px] overflow-hidden border border-black/[0.06] transition-all duration-300 hover:-translate-y-1 shadow-none group" style="background: linear-gradient(145deg, #7E92B8 0%, #6A7EA4 100%);">
+    <!-- Subtle muted accent circle -->
+    <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/[0.06] blur-xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute top-8 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-white/[0.04]" aria-hidden="true"></div>
 
     <a href={`/products/?category=${slug}`} class="relative z-10 flex flex-col h-full" aria-label={`Browse ${category.name}`}>
       <!-- Image container: Balanced size, accurately fitted, zero cropping (object-contain) -->
@@ -88,7 +88,7 @@ const imageSrc = category.imageUrl || defaultImage;
             alt={category.name}
             width={600}
             height={600}
-            class="h-full w-full max-h-full max-w-full object-contain filter drop-shadow-[0_10px_18px_rgba(0,0,0,0.09)] transition-transform duration-500 group-hover:scale-105"
+            class="h-full w-full max-h-full max-w-full object-contain filter drop-shadow-[0_6px_12px_rgba(0,0,0,0.07)] transition-transform duration-500 group-hover:scale-105"
             placeholderSrc={imageSrc}
           />
         ) : (
@@ -98,7 +98,7 @@ const imageSrc = category.imageUrl || defaultImage;
             title={`${category.name} - Epso Kerala FMCG`}
             width="600"
             height="600"
-            class="h-full w-full max-h-full max-w-full object-contain filter drop-shadow-[0_10px_18px_rgba(0,0,0,0.09)] transition-transform duration-500 group-hover:scale-105"
+            class="h-full w-full max-h-full max-w-full object-contain filter drop-shadow-[0_6px_12px_rgba(0,0,0,0.07)] transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
             decoding="async"
           />
@@ -109,13 +109,13 @@ const imageSrc = category.imageUrl || defaultImage;
       <div class="p-5 pt-1 sm:p-6 sm:pt-1 flex-1 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between gap-3">
-            <h3 class="font-medium text-white/95 text-xl sm:text-2xl tracking-tight">
+            <h3 class="font-medium text-[#F7FAFF] text-xl sm:text-2xl tracking-tight">
               {category.name}
             </h3>
-            <ArrowButton as="span" direction="right" size="md" color="#ffffff" hoverColor="#ffffff" />
+            <ArrowButton as="span" direction="right" size="md" color="#F7FAFF" hoverColor="#F7FAFF" />
           </div>
           {category.description && (
-            <p class="mt-2 text-white/85 text-sm sm:text-base leading-relaxed line-clamp-2">
+            <p class="mt-2 text-[#EEF3FB]/85 text-sm sm:text-base leading-relaxed line-clamp-2">
               {category.description}
             </p>
           )}
