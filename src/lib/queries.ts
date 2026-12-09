@@ -127,6 +127,24 @@ export const getAllCategorySlugsQuery = `
   *[_type == "category"] { "slug": slug.current }
 `;
 
+export const getHeroBannersQuery = `
+  *[_type == "heroBanner" && isPublished != false] | order(displayOrder asc, _createdAt desc) {
+    _id,
+    title,
+    badgeText,
+    subtitle,
+    ctaLabel,
+    ctaHref,
+    desktopImage,
+    mobileImage,
+    imageAlt,
+    fitMode,
+    showOverlayText,
+    displayOrder,
+    isPublished
+  }
+`;
+
 export const getHomepageContentQuery = `
   *[_type == "homepageContent"][0] {
     heroHeading,

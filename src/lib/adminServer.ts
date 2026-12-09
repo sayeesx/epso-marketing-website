@@ -236,7 +236,7 @@ export async function handleAdminRequest(request: Request, env: AdminEnv): Promi
     }
 
     if (request.method === 'GET' && action === 'data') {
-      const [categories, products, blogPosts] = await Promise.all([
+      const [categories, products, blogPosts, banners] = await Promise.all([
         sanityFetch(cfg, `*[_type == "category"] | order(name asc) { _id, name, "slug": slug.current }`),
         sanityFetch(
           cfg,
@@ -271,11 +271,32 @@ export async function handleAdminRequest(request: Request, env: AdminEnv): Promi
             seo
           }`
         ),
+        sanityFetch(
+          cfg,
+          `*[_type == "heroBanner"] | order(displayOrder asc, _createdAt desc) {
+            _id,
+            title,
+            badgeText,
+            subtitle,
+            ctaLabel,
+            ctaHref,
+            desktopImage,
+            "desktopImageUrl": desktopImage.asset->url,
+            mobileImage,
+            "mobileImageUrl": mobileImage.asset->url,
+            imageAlt,
+            fitMode,
+            showOverlayText,
+            displayOrder,
+            isPublished
+          }`
+        ),
       ]);
       return json({
         categories: categories || [],
         products: products || [],
         blogPosts: blogPosts || [],
+        banners: banners || [],
       });
     }
 
@@ -358,6 +379,35 @@ export async function handleAdminRequest(request: Request, env: AdminEnv): Promi
     if (request.method === 'POST' && action === 'deleteBlog') {
       const body = (await request.json()) as { id?: string };
       if (!body.id) return json({ error: 'Missing blog post ID.' }, 400);
+      await sanityMutate(cfg, [{ delete: { id: body.id } }]);
+      return json({ ok: true });
+    }
+
+    if (request.method === 'POST' && action === 'saveBanner') {
+      const body = (await request.json()) as {
+        editingId?: string;
+        payload?: Record<string, unknown>;
+      };
+      if (!body.payload) return json({ error: 'Missing banner payload.' }, 400);
+
+      if (body.editingId) {
+        await sanityMutate(cfg, [{ patch: { id: body.editingId, set: body.payload } }]);
+      } else {
+        await sanityMutate(cfg, [{ create: { _type: 'heroBanner', ...body.payload } }]);
+      }
+      return json({ ok: true });
+    }
+
+    if (request.method === 'POST' && action === 'toggleBannerPublish') {
+      const body = (await request.json()) as { id?: string; isPublished?: boolean };
+      if (!body.id) return json({ error: 'Missing banner ID.' }, 400);
+      await sanityMutate(cfg, [{ patch: { id: body.id, set: { isPublished: Boolean(body.isPublished) } } }]);
+      return json({ ok: true });
+    }
+
+    if (request.method === 'POST' && action === 'deleteBanner') {
+      const body = (await request.json()) as { id?: string };
+      if (!body.id) return json({ error: 'Missing banner ID.' }, 400);
       await sanityMutate(cfg, [{ delete: { id: body.id } }]);
       return json({ ok: true });
     }

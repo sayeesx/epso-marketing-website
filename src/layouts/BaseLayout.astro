@@ -19,6 +19,7 @@ interface Props {
   publishedTime?: string;
   modifiedTime?: string;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  transparentFooter?: boolean;
 }
 
 const {
@@ -33,6 +34,7 @@ const {
   publishedTime,
   modifiedTime,
   structuredData,
+  transparentFooter = false,
 } = Astro.props;
 
 const siteUrl = getSiteUrl(Astro.site);
@@ -154,12 +156,12 @@ const allStructuredData = [
     <meta name="msapplication-TileColor" content="#1a202c" />
     <meta name="theme-color" content="#1a202c" />
 
-    <link rel="preload" href="/assets/fonts/Insanibc.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/assets/fonts/ClashGrotesk-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <SEO
       title={title}
@@ -193,6 +195,138 @@ const allStructuredData = [
     <main id="main-content" class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer transparentBg={transparentFooter} />
+
+    <!-- Global 21st.dev TextGenerateEffect engine (word-by-word blur -> sharp reveal using motion) -->
+    <script>
+      import { animate, stagger } from 'motion';
+
+      function initTextGenerateEffect() {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) return;
+
+        const main = document.getElementById('main-content');
+        if (!main) return;
+
+        // 1. Auto-enhance plain text headings & paragraphs inside <main> that aren't already wrapped
+        const candidates = Array.from(main.querySelectorAll<HTMLElement>('h1, h2, h3, p'));
+        for (const el of candidates) {
+          if (el.dataset.tge === 'true' || el.closest('[data-tge-skip="true"]') || el.closest('a, button, form')) {
+            continue;
+          }
+          // Only auto-split pure text nodes (no nested icons/links/spans)
+          const hasElementChildren = el.children.length > 0;
+          const rawText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (hasElementChildren || !rawText || rawText.length < 3) continue;
+
+          const words = rawText.split(' ');
+          const isHeading = /^H[1-4]$/.test(el.tagName);
+          const staggerDur = isHeading
+            ? 0.14
+            : Math.min(0.09, Math.max(0.055, 1.8 / Math.max(words.length, 1)));
+          const dur = isHeading ? 0.9 : 0.8;
+          const rect = el.getBoundingClientRect();
+          const isAboveFold = rect.top >= 0 && rect.top < (window.innerHeight || 800) * 0.92;
+
+          el.setAttribute('aria-label', rawText);
+          el.dataset.tge = 'true';
+          el.dataset.tgeStagger = String(staggerDur);
+          el.dataset.tgeDuration = String(dur);
+          el.dataset.tgeFilter = 'true';
+          el.dataset.tgeImmediate = isAboveFold ? 'true' : 'false';
+
+          const frag = document.createDocumentFragment();
+          const sr = document.createElement('span');
+          sr.className = 'sr-only';
+          sr.textContent = rawText;
+          frag.appendChild(sr);
+
+          words.forEach((word, i) => {
+            const span = document.createElement('span');
+            span.setAttribute('aria-hidden', 'true');
+            span.className = 'tge-word inline-block whitespace-pre will-change-[filter,opacity]';
+            span.textContent = i < words.length - 1 ? `${word} ` : word;
+            frag.appendChild(span);
+          });
+
+          el.textContent = '';
+          el.appendChild(frag);
+        }
+
+        // 2. Prepare & trigger all TextGenerateEffect targets
+        const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-tge="true"]'));
+        if (targets.length === 0) return;
+
+        function prepareWords(el: HTMLElement) {
+          const useFilter = el.dataset.tgeFilter !== 'false';
+          const words = Array.from(el.querySelectorAll<HTMLElement>('.tge-word'));
+          for (const w of words) {
+            w.style.opacity = '0';
+            w.style.transform = 'translate3d(0, 8px, 0)';
+            if (useFilter) w.style.filter = 'blur(8px)';
+          }
+          return words;
+        }
+
+        function playReveal(el: HTMLElement) {
+          if (el.dataset.tgeDone === 'true') return;
+          el.dataset.tgeDone = 'true';
+
+          const words = Array.from(el.querySelectorAll<HTMLElement>('.tge-word'));
+          if (words.length === 0) return;
+
+          const staggerDur = Number(el.dataset.tgeStagger || 0.14);
+          const duration = Number(el.dataset.tgeDuration || 0.9);
+          const useFilter = el.dataset.tgeFilter !== 'false';
+
+          animate(
+            words,
+            useFilter
+              ? { opacity: [0, 1], y: [8, 0], filter: ['blur(8px)', 'blur(0px)'] }
+              : { opacity: [0, 1], y: [8, 0] },
+            {
+              duration,
+              delay: stagger(staggerDur),
+              ease: [0.16, 1, 0.3, 1],
+            }
+          ).finished.then(() => {
+            for (const w of words) {
+              w.style.filter = '';
+              w.style.transform = '';
+              w.style.opacity = '1';
+              w.style.willChange = 'auto';
+            }
+          });
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const target = entry.target as HTMLElement;
+                playReveal(target);
+                observer.unobserve(target);
+              }
+            }
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+        );
+
+        for (const el of targets) {
+          prepareWords(el);
+          if (el.dataset.tgeImmediate === 'true') {
+            requestAnimationFrame(() => playReveal(el));
+          } else {
+            observer.observe(el);
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTextGenerateEffect);
+      } else {
+        initTextGenerateEffect();
+      }
+    </script>
   </body>
 </html>

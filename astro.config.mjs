@@ -98,7 +98,7 @@ export default defineConfig({
       },
     },
     optimizeDeps: {
-      include: ['@sanity/client', '@sanity/image-url'],
+      include: ['@sanity/client', '@sanity/image-url', 'motion'],
     },
   },
 });

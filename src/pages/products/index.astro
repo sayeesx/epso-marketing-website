@@ -27,40 +27,52 @@ const breadcrumbs = [
   title="All Products"
   description="Browse all Epso products — food, snacks, home care and more."
 >
-  <div class="section-pad">
-    <div class="container-site">
+  <section class="bg-white py-8 sm:py-10 lg:py-12">
+    <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
       <Breadcrumbs items={breadcrumbs} />
-      <div class="mb-6">
-        <h1 class="text-brand-800">All Products</h1>
-        <p class="mt-2 text-brand-500">Find the right Epso product for your home.</p>
-      </div>
 
-      <!-- Category filter links -->
-      {categories.length > 0 && (
-        <div class="mb-8 flex flex-wrap gap-2 items-center">
-          <span class="text-sm font-medium text-brand-600">Browse by:</span>
-          <a href="/products/" class="btn-secondary text-xs px-3 py-1.5" data-cat-filter="all">All</a>
-          {categories.map((cat) => {
-            const catSlug = typeof cat.slug === 'string' ? cat.slug : cat.slug?.current;
-            return (
-              <a href={`/products/?category=${catSlug}`} class="btn-secondary text-xs px-3 py-1.5" data-cat-filter={catSlug}>
-                {cat.name}
-              </a>
-            );
-          })}
-        </div>
-      )}
+      <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-neutral-200/80 pb-5">
+        <h1 class="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900">
+          Products
+        </h1>
+
+        {categories.length > 0 && (
+          <div class="flex flex-wrap items-center gap-2" role="navigation" aria-label="Filter products by category">
+            <a
+              href="/products/"
+              data-cat-filter="all"
+              class="product-filter-btn rounded-full border border-neutral-900 bg-neutral-900 px-3.5 py-1.5 text-xs font-medium text-white transition-colors"
+            >
+              All
+            </a>
+            {categories.map((cat) => {
+              const catSlug = typeof cat.slug === 'string' ? cat.slug : cat.slug?.current;
+              return (
+                <a
+                  href={`/products/?category=${catSlug}`}
+                  data-cat-filter={catSlug}
+                  class="product-filter-btn rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-medium text-neutral-700 hover:border-neutral-400 hover:text-neutral-950 transition-colors"
+                >
+                  {cat.name}
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       <ProductGrid
         products={products}
         emptyMessage="No products yet. Check back soon."
       />
     </div>
-  </div>
+  </section>
 
   <script>
     const params = new URLSearchParams(window.location.search);
     const activeCat = params.get('category');
+    const filterBtns = document.querySelectorAll<HTMLAnchorElement>('.product-filter-btn');
+
     if (activeCat) {
       const cards = document.querySelectorAll<HTMLElement>('[data-category]');
       cards.forEach((card) => {
@@ -68,7 +80,16 @@ const breadcrumbs = [
           card.style.display = 'none';
         }
       });
+
+      filterBtns.forEach((btn) => {
+        const isMatch = btn.dataset.catFilter === activeCat;
+        btn.classList.toggle('border-neutral-900', isMatch);
+        btn.classList.toggle('bg-neutral-900', isMatch);
+        btn.classList.toggle('text-white', isMatch);
+        btn.classList.toggle('border-neutral-200', !isMatch);
+        btn.classList.toggle('bg-white', !isMatch);
+        btn.classList.toggle('text-neutral-700', !isMatch);
+      });
     }
   </script>
 </BaseLayout>
-

@@ -106,6 +106,42 @@ export interface SiteSettings {
   }[];
 }
 
+export interface HeroBanner {
+  _id: string;
+  _type?: 'heroBanner';
+  title: string;
+  badgeText?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  desktopImage?: SanityImageAsset;
+  mobileImage?: SanityImageAsset;
+  imageAlt?: string;
+  fitMode?: 'smart' | 'cover' | 'contain-ambient';
+  showOverlayText?: boolean;
+  displayOrder?: number;
+  isPublished?: boolean;
+}
+
+export interface HeroBannerSlide {
+  id: string;
+  title: string;
+  badgeText?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  desktopSrc: string;
+  desktopSrcSet?: string;
+  tabletSrc: string;
+  tabletSrcSet?: string;
+  mobileSrc: string;
+  mobileSrcSet?: string;
+  alt: string;
+  fitMode: 'smart' | 'cover' | 'contain-ambient';
+  showOverlayText: boolean;
+  focalPoint?: string;
+}
+
 export interface HomepageContent {
   _id?: string;
   heroHeading?: string;

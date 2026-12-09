@@ -1,0 +1,82 @@
+---
+// Astro-native port of 21st.dev AnimatedBorder.
+// Rotating conic-gradient light travelling around the card border (compositor-only spin),
+// pauses automatically when off-screen via IntersectionObserver, respects prefers-reduced-motion.
+interface Props {
+  /** Seconds for the light to go around once. */
+  duration?: number;
+  /** Colour of the travelling border light. */
+  color?: string;
+  /** Border thickness in px. */
+  width?: number;
+  class?: string;
+  contentClass?: string;
+  contentStyle?: string;
+}
+
+const {
+  duration = 6,
+  color = '#eb8d35',
+  width = 2,
+  class: className = '',
+  contentClass = '',
+  contentStyle = '',
+} = Astro.props;
+---
+<div
+  data-slot="animated-border"
+  class={`relative isolate overflow-hidden rounded-3xl bg-brand-200/70 ${className}`}
+  style={`padding: ${width}px;`}
+>
+  <span
+    aria-hidden="true"
+    data-slot="animated-border-light"
+    class="pointer-events-none absolute top-1/2 left-1/2 -mt-[100%] -ml-[100%] aspect-square w-[200%] animate-spin motion-reduce:animate-none"
+    style={`background: conic-gradient(from 0deg, transparent 0 58%, ${color} 80%, transparent 96%); animation-duration: ${duration}s; animation-play-state: paused;`}
+  ></span>
+  <div
+    data-slot="animated-border-content"
+    class={`relative h-full w-full overflow-hidden rounded-[inherit] bg-white ${contentClass}`}
+    style={contentStyle}
+  >
+    <slot />
+  </div>
+</div>
+
+<script>
+  function initAnimatedBorders() {
+    const borders = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="animated-border"]'));
+    if (borders.length === 0) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const light = (entry.target as HTMLElement).querySelector<HTMLElement>('[data-slot="animated-border-light"]');
+          if (light) {
+            light.style.animationPlayState = entry.isIntersecting ? 'running' : 'paused';
+          }
+        }
+      },
+      { rootMargin: '100px' }
+    );
+
+    for (const el of borders) {
+      observer.observe(el);
+    }
+
+    window.addEventListener(
+      'pagehide',
+      () => observer.disconnect(),
+      { once: true }
+    );
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAnimatedBorders);
+  } else {
+    initAnimatedBorders();
+  }
+</script>

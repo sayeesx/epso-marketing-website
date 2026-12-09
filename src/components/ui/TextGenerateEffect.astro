@@ -1,0 +1,48 @@
+---
+// Astro-native port of 21st.dev TextGenerateEffect using official motion (motion.dev).
+// Word-by-word blur(4px) -> blur(0px) and opacity 0 -> 1 staggered reveal.
+interface Props {
+  text?: string;
+  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span' | 'div';
+  class?: string;
+  wordClass?: string;
+  staggerDuration?: number;
+  duration?: number;
+  filter?: boolean;
+  immediate?: boolean;
+}
+
+const {
+  text = '',
+  as = 'p',
+  class: className = '',
+  wordClass = '',
+  staggerDuration = 0.14,
+  duration = 0.9,
+  filter = true,
+  immediate = false,
+} = Astro.props;
+
+const Tag = as;
+const words = text.trim() ? text.trim().split(/\s+/) : [];
+---
+<Tag
+  aria-label={text}
+  class={`tge-root ${className}`}
+  data-tge="true"
+  data-tge-stagger={String(staggerDuration)}
+  data-tge-duration={String(duration)}
+  data-tge-filter={filter ? 'true' : 'false'}
+  data-tge-immediate={immediate ? 'true' : 'false'}
+>
+  <span class="sr-only">{text}</span>
+  {words.map((word, idx) => (
+    <span
+      aria-hidden="true"
+      class={`tge-word inline-block whitespace-pre will-change-[filter,opacity] ${wordClass}`}
+      data-word-index={idx}
+    >
+      {word}{idx < words.length - 1 ? ' ' : ''}
+    </span>
+  ))}
+</Tag>

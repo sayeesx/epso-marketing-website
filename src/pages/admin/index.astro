@@ -8,11 +8,12 @@ import '@/styles/global.css';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/assets/fonts/ClashGrotesk-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <SEO
       title="Admin"
@@ -82,6 +83,13 @@ import '@/styles/global.css';
               class="rounded-full border border-brand-300 bg-white text-brand-800 px-4 py-1.5 text-sm font-semibold hover:bg-brand-50 transition-colors"
             >
               Blog
+            </button>
+            <button
+              id="tab-banners"
+              type="button"
+              class="rounded-full border border-brand-300 bg-white text-brand-800 px-4 py-1.5 text-sm font-semibold hover:bg-brand-50 transition-colors"
+            >
+              Banners
             </button>
           </div>
           <div class="flex items-center gap-3">
@@ -496,6 +504,191 @@ import '@/styles/global.css';
           </div>
         </div>
       </div>
+
+      <!-- STEP 4: HERO BANNERS MANAGEMENT DASHBOARD -->
+      <div id="admin-banners-view" class="hidden grid-cols-1 gap-8 lg:grid-cols-12">
+        <!-- Left column: Add / Edit Banner Form -->
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl border border-brand-200 bg-white p-6 sm:p-7">
+            <div class="mb-5 flex items-center justify-between gap-2">
+              <h2 id="banner-form-heading" class="text-lg font-bold text-brand-950">Add Hero Banner</h2>
+              <button id="btn-reset-banner" type="button" class="hidden text-xs font-semibold text-[#eb8d35] hover:underline">
+                Cancel edit
+              </button>
+            </div>
+
+            <form id="banner-form" class="space-y-4">
+              <input type="hidden" id="editing-banner-id" value="" />
+              <input type="hidden" id="existing-banner-desktop-ref" value="" />
+              <input type="hidden" id="existing-banner-mobile-ref" value="" />
+
+              <div>
+                <label for="banner-title" class="block text-xs font-bold uppercase tracking-wider text-brand-700 mb-1.5">
+                  Banner Title *
+                </label>
+                <input
+                  id="banner-title"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="80"
+                  placeholder="e.g. Festive Family Snacks Pack"
+                  class="w-full rounded-xl border border-brand-300 bg-white px-3.5 py-2.5 text-sm text-brand-950 focus:border-[#eb8d35] focus:outline-none"
+                />
+              </div>
+
+              <!-- Primary Banner Upload (auto-resized for Desktop 12:5 and Mobile 4:3) -->
+              <div>
+                <label for="banner-image" class="block text-xs font-bold uppercase tracking-wider text-brand-700 mb-1.5">
+                  Banner Image * <span class="font-normal text-brand-400">(auto-resized for mobile &amp; desktop)</span>
+                </label>
+                <input
+                  id="banner-image"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/avif"
+                  class="block w-full text-xs text-brand-600 file:mr-3 file:rounded-full file:border file:border-brand-300 file:bg-white file:px-3.5 file:py-1.5 file:text-xs file:font-semibold file:text-brand-800 hover:file:bg-brand-50 cursor-pointer"
+                />
+                <p class="mt-1 text-[11px] text-brand-500">
+                  Upload any high-res banner. We automatically generate WebP versions for Desktop (1920×800) and Mobile (960×720).
+                </p>
+              </div>
+
+              <!-- Responsive Fit Mode -->
+              <div>
+                <label for="banner-fit-mode" class="block text-xs font-bold uppercase tracking-wider text-brand-700 mb-1.5">
+                  Screen Aspect Adaptation
+                </label>
+                <select
+                  id="banner-fit-mode"
+                  class="w-full rounded-xl border border-brand-300 bg-white px-3.5 py-2.5 text-sm text-brand-950 focus:border-[#eb8d35] focus:outline-none"
+                >
+                  <option value="smart">Smart Auto-Adapt (Crop matching ratios, Ambient fit otherwise)</option>
+                  <option value="cover">Fill Frame (Focal Crop edge-to-edge)</option>
+                  <option value="contain-ambient">Fit Entire Banner (Ambient backdrop, zero text cut-off)</option>
+                </select>
+              </div>
+
+              <!-- Interactive Focal Point Picker (shown when new source image is loaded) -->
+              <div id="banner-focal-wrap" class="hidden rounded-2xl border border-brand-200 bg-brand-50/60 p-3">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Focal Point (Click image to adjust)</span>
+                  <span id="banner-focal-readout" class="text-[11px] font-mono text-brand-600">50%, 50%</span>
+                </div>
+                <div id="banner-source-box" class="relative overflow-hidden rounded-xl border border-brand-200 bg-white cursor-crosshair select-none">
+                  <img id="banner-source-preview" src="" alt="Source focal picker" class="block w-full max-h-40 object-contain mx-auto" />
+                  <span
+                    id="banner-focal-dot"
+                    class="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#eb8d35] shadow-md"
+                    style="left: 50%; top: 50%;"
+                  ></span>
+                </div>
+              </div>
+
+              <!-- Live Auto-Resized Desktop & Mobile Previews -->
+              <div class="rounded-2xl border border-brand-200 bg-brand-50/40 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Auto-Resized Previews</span>
+                  <span id="banner-resize-status" class="text-[11px] text-brand-500">Ready</span>
+                </div>
+                <div>
+                  <p class="text-[11px] font-medium text-brand-600 mb-1">Desktop &amp; Wide Screens (12:5 · 1920×800)</p>
+                  <div class="w-full aspect-[12/5] overflow-hidden rounded-xl border border-brand-200 bg-white flex items-center justify-center">
+                    <img
+                      id="banner-desktop-preview"
+                      src="/assets/banners/hero-placeholder.svg"
+                      alt="Desktop banner preview"
+                      class="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 items-end">
+                  <div>
+                    <p class="text-[11px] font-medium text-brand-600 mb-1">Mobile Screens (4:3 · 960×720)</p>
+                    <div class="w-full aspect-[4/3] overflow-hidden rounded-xl border border-brand-200 bg-white flex items-center justify-center">
+                      <img
+                        id="banner-mobile-preview"
+                        src="/assets/banners/hero-placeholder.svg"
+                        alt="Mobile banner preview"
+                        class="h-full w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="banner-mobile-image" class="block text-[11px] font-semibold text-brand-700 mb-1">
+                      Custom Mobile Image <span class="font-normal text-brand-400">(optional)</span>
+                    </label>
+                    <input
+                      id="banner-mobile-image"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/avif"
+                      class="block w-full text-[11px] text-brand-600 file:mr-2 file:rounded-full file:border file:border-brand-300 file:bg-white file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-brand-800 hover:file:bg-brand-50 cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="sm:col-span-2">
+                  <label for="banner-alt" class="block text-xs font-bold uppercase tracking-wider text-brand-700 mb-1.5">
+                    Image Alt Text
+                  </label>
+                  <input
+                    id="banner-alt"
+                    type="text"
+                    maxlength="160"
+                    placeholder="Describe the banner for SEO"
+                    class="w-full rounded-xl border border-brand-300 bg-white px-3.5 py-2 text-sm text-brand-950 focus:border-[#eb8d35] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="banner-order" class="block text-xs font-bold uppercase tracking-wider text-brand-700 mb-1.5">
+                    Order
+                  </label>
+                  <input
+                    id="banner-order"
+                    type="number"
+                    min="1"
+                    max="99"
+                    value="1"
+                    class="w-full rounded-xl border border-brand-300 bg-white px-3.5 py-2 text-sm text-brand-950 focus:border-[#eb8d35] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <!-- Published Toggle -->
+              <div class="pt-1">
+                <label class="flex items-center gap-2 text-sm font-medium text-brand-800 cursor-pointer select-none">
+                  <input id="banner-published" type="checkbox" checked class="rounded border-brand-300 text-[#eb8d35] focus:ring-[#eb8d35]" />
+                  <span>Published</span>
+                </label>
+              </div>
+
+              <button id="btn-save-banner" type="submit" class="btn-primary w-full py-3 text-sm font-semibold">
+                Save &amp; Upload Banner
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right column: Hero Banners in Sanity -->
+        <div class="lg:col-span-7">
+          <div class="rounded-3xl border border-brand-200 bg-white p-6 sm:p-7">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-bold text-brand-950">Hero Banners in Sanity</h2>
+                <p id="banners-count" class="text-xs text-brand-500 mt-0.5">Loading...</p>
+              </div>
+              <button id="btn-refresh-banners" type="button" class="btn-secondary text-xs px-4 py-1.5">
+                Refresh
+              </button>
+            </div>
+
+            <div id="banners-list" class="space-y-3">
+              <p class="py-12 text-center text-sm text-brand-400">Loading hero banners from Sanity...</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     </main>
 
@@ -560,16 +753,45 @@ import '@/styles/global.css';
       };
     }
 
+    interface AdminBanner {
+      _id: string;
+      title: string;
+      badgeText?: string;
+      subtitle?: string;
+      ctaLabel?: string;
+      ctaHref?: string;
+      desktopImage?: {
+        _type: 'image';
+        asset?: { _ref?: string; _type?: 'reference' };
+        hotspot?: { x: number; y: number; height: number; width: number };
+      };
+      desktopImageUrl?: string;
+      mobileImage?: {
+        _type: 'image';
+        asset?: { _ref?: string; _type?: 'reference' };
+        hotspot?: { x: number; y: number; height: number; width: number };
+      };
+      mobileImageUrl?: string;
+      imageAlt?: string;
+      fitMode?: 'smart' | 'cover' | 'contain-ambient';
+      showOverlayText?: boolean;
+      displayOrder?: number;
+      isPublished?: boolean;
+    }
+
     let categories: AdminCategory[] = [];
     let products: AdminProduct[] = [];
     let blogPosts: AdminBlogPost[] = [];
-    let activeTab: 'products' | 'blog' = 'products';
+    let banners: AdminBanner[] = [];
+    let activeTab: 'products' | 'blog' | 'banners' = 'products';
 
     const loginView = document.getElementById('admin-login-view') as HTMLElement | null;
     const dashboardView = document.getElementById('admin-dashboard-view') as HTMLElement | null;
     const blogView = document.getElementById('admin-blog-view') as HTMLElement | null;
+    const bannersView = document.getElementById('admin-banners-view') as HTMLElement | null;
     const tabProductsBtn = document.getElementById('tab-products') as HTMLButtonElement | null;
     const tabBlogBtn = document.getElementById('tab-blog') as HTMLButtonElement | null;
+    const tabBannersBtn = document.getElementById('tab-banners') as HTMLButtonElement | null;
     const topbarActions = document.getElementById('admin-topbar-actions') as HTMLElement | null;
     const userLabel = document.getElementById('admin-user-label') as HTMLElement | null;
     const toastEl = document.getElementById('admin-toast') as HTMLElement | null;
@@ -678,30 +900,28 @@ import '@/styles/global.css';
       dashboardView?.classList.remove('grid');
       blogView?.classList.add('hidden');
       blogView?.classList.remove('grid');
+      bannersView?.classList.add('hidden');
+      bannersView?.classList.remove('grid');
       topbarActions?.classList.add('hidden');
       topbarActions?.classList.remove('flex');
       loginView?.classList.remove('hidden');
     }
 
-    function switchTab(tab: 'products' | 'blog') {
+    function switchTab(tab: 'products' | 'blog' | 'banners') {
       activeTab = tab;
       const activeCls = 'rounded-full bg-brand-900 text-white px-4 py-1.5 text-sm font-semibold transition-colors';
       const inactiveCls = 'rounded-full border border-brand-300 bg-white text-brand-800 px-4 py-1.5 text-sm font-semibold hover:bg-brand-50 transition-colors';
-      if (tab === 'products') {
-        dashboardView?.classList.remove('hidden');
-        dashboardView?.classList.add('grid');
-        blogView?.classList.add('hidden');
-        blogView?.classList.remove('grid');
-        if (tabProductsBtn) tabProductsBtn.className = activeCls;
-        if (tabBlogBtn) tabBlogBtn.className = inactiveCls;
-      } else {
-        blogView?.classList.remove('hidden');
-        blogView?.classList.add('grid');
-        dashboardView?.classList.add('hidden');
-        dashboardView?.classList.remove('grid');
-        if (tabBlogBtn) tabBlogBtn.className = activeCls;
-        if (tabProductsBtn) tabProductsBtn.className = inactiveCls;
-      }
+
+      dashboardView?.classList.toggle('hidden', tab !== 'products');
+      dashboardView?.classList.toggle('grid', tab === 'products');
+      blogView?.classList.toggle('hidden', tab !== 'blog');
+      blogView?.classList.toggle('grid', tab === 'blog');
+      bannersView?.classList.toggle('hidden', tab !== 'banners');
+      bannersView?.classList.toggle('grid', tab === 'banners');
+
+      if (tabProductsBtn) tabProductsBtn.className = tab === 'products' ? activeCls : inactiveCls;
+      if (tabBlogBtn) tabBlogBtn.className = tab === 'blog' ? activeCls : inactiveCls;
+      if (tabBannersBtn) tabBannersBtn.className = tab === 'banners' ? activeCls : inactiveCls;
     }
 
     function showDashboardView(email?: string) {
@@ -716,6 +936,7 @@ import '@/styles/global.css';
 
     tabProductsBtn?.addEventListener('click', () => switchTab('products'));
     tabBlogBtn?.addEventListener('click', () => switchTab('blog'));
+    tabBannersBtn?.addEventListener('click', () => switchTab('banners'));
 
     function addSizeRow(size = '', unit = 'g') {
       if (!sizesList) return;
@@ -779,13 +1000,16 @@ import '@/styles/global.css';
           categories: AdminCategory[];
           products: AdminProduct[];
           blogPosts: AdminBlogPost[];
+          banners: AdminBanner[];
         }>('data');
         categories = res.categories || [];
         products = res.products || [];
         blogPosts = res.blogPosts || [];
+        banners = res.banners || [];
         renderCategories();
         renderProducts();
         renderBlogs();
+        renderBanners();
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to load data from Sanity.';
         showToast(msg, 'error');
@@ -1074,6 +1298,7 @@ import '@/styles/global.css';
           showDashboardView(res.email);
           resetForm();
           resetBlogForm();
+          resetBannerForm();
           await loadData();
           showToast('Signed in.', 'success');
         }
@@ -1396,6 +1621,465 @@ import '@/styles/global.css';
       }
     });
 
+    // ── Hero Banners & Smart Auto-Resize ───────────────────────────────────────
+    const bannerForm = document.getElementById('banner-form') as HTMLFormElement | null;
+    const bannerFormHeading = document.getElementById('banner-form-heading') as HTMLElement | null;
+    const btnResetBanner = document.getElementById('btn-reset-banner') as HTMLButtonElement | null;
+    const editingBannerIdInput = document.getElementById('editing-banner-id') as HTMLInputElement | null;
+    const existingBannerDesktopRef = document.getElementById('existing-banner-desktop-ref') as HTMLInputElement | null;
+    const existingBannerMobileRef = document.getElementById('existing-banner-mobile-ref') as HTMLInputElement | null;
+
+    const bannerTitleInput = document.getElementById('banner-title') as HTMLInputElement | null;
+    const bannerImageInput = document.getElementById('banner-image') as HTMLInputElement | null;
+    const bannerMobileImageInput = document.getElementById('banner-mobile-image') as HTMLInputElement | null;
+    const bannerFitModeSelect = document.getElementById('banner-fit-mode') as HTMLSelectElement | null;
+    const bannerFocalWrap = document.getElementById('banner-focal-wrap') as HTMLElement | null;
+    const bannerFocalReadout = document.getElementById('banner-focal-readout') as HTMLElement | null;
+    const bannerSourceBox = document.getElementById('banner-source-box') as HTMLElement | null;
+    const bannerSourcePreview = document.getElementById('banner-source-preview') as HTMLImageElement | null;
+    const bannerFocalDot = document.getElementById('banner-focal-dot') as HTMLElement | null;
+    const bannerResizeStatus = document.getElementById('banner-resize-status') as HTMLElement | null;
+    const bannerDesktopPreview = document.getElementById('banner-desktop-preview') as HTMLImageElement | null;
+    const bannerMobilePreview = document.getElementById('banner-mobile-preview') as HTMLImageElement | null;
+    const bannerAltInput = document.getElementById('banner-alt') as HTMLInputElement | null;
+    const bannerOrderInput = document.getElementById('banner-order') as HTMLInputElement | null;
+    const bannerPublishedCheckbox = document.getElementById('banner-published') as HTMLInputElement | null;
+    const btnSaveBanner = document.getElementById('btn-save-banner') as HTMLButtonElement | null;
+    const btnRefreshBanners = document.getElementById('btn-refresh-banners') as HTMLButtonElement | null;
+    const bannersList = document.getElementById('banners-list') as HTMLElement | null;
+    const bannersCount = document.getElementById('banners-count') as HTMLElement | null;
+
+    let loadedSourceImg: HTMLImageElement | null = null;
+    let loadedMobileOverrideImg: HTMLImageElement | null = null;
+    let desktopResizedBlob: Blob | null = null;
+    let mobileResizedBlob: Blob | null = null;
+    let focalX = 0.5;
+    let focalY = 0.5;
+
+    function loadImageElement(file: File): Promise<HTMLImageElement> {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Could not decode selected image.'));
+        };
+        img.src = url;
+      });
+    }
+
+    function renderAutoResizedVariant(
+      img: HTMLImageElement,
+      targetW: number,
+      targetH: number,
+      mode: 'smart' | 'cover' | 'contain-ambient',
+      fx: number,
+      fy: number
+    ): Promise<{ blob: Blob; previewUrl: string; usedMode: string }> {
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        return Promise.reject(new Error('Canvas context unavailable.'));
+      }
+
+      const srcW = img.naturalWidth || img.width;
+      const srcH = img.naturalHeight || img.height;
+      const srcRatio = srcW / Math.max(srcH, 1);
+      const targetRatio = targetW / targetH;
+      const ratioDiff = Math.max(srcRatio / targetRatio, targetRatio / srcRatio);
+
+      // In 'smart' mode: crop cleanly when ratios align (<=1.45x diff), otherwise preserve full banner with ambient backdrop
+      const effectiveMode = mode === 'smart' ? (ratioDiff <= 1.45 ? 'cover' : 'contain-ambient') : mode;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      if (effectiveMode === 'cover') {
+        const scale = Math.max(targetW / srcW, targetH / srcH);
+        const drawW = srcW * scale;
+        const drawH = srcH * scale;
+        const overflowX = Math.max(0, drawW - targetW);
+        const overflowY = Math.max(0, drawH - targetH);
+        const offsetX = -overflowX * fx;
+        const offsetY = -overflowY * fy;
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      } else {
+        // Warm base fill so transparent PNG edges blend naturally
+        ctx.fillStyle = '#FFF7ED';
+        ctx.fillRect(0, 0, targetW, targetH);
+
+        // Blurred ambient fill from the image itself
+        ctx.save();
+        ctx.filter = 'blur(38px) saturate(1.12) brightness(1.04)';
+        const bgScale = Math.max(targetW / srcW, targetH / srcH) * 1.12;
+        const bgW = srcW * bgScale;
+        const bgH = srcH * bgScale;
+        ctx.drawImage(img, (targetW - bgW) * 0.5, (targetH - bgH) * 0.5, bgW, bgH);
+        ctx.restore();
+
+        // Subtle warm frosted overlay so foreground artwork pops cleanly
+        ctx.fillStyle = 'rgba(255, 252, 248, 0.22)';
+        ctx.fillRect(0, 0, targetW, targetH);
+
+        // Centered, unclipped crisp foreground image
+        const fgScale = Math.min(targetW / srcW, targetH / srcH);
+        const fgW = srcW * fgScale;
+        const fgH = srcH * fgScale;
+        ctx.drawImage(img, (targetW - fgW) * 0.5, (targetH - fgH) * 0.5, fgW, fgH);
+      }
+
+      const previewUrl = canvas.toDataURL('image/webp', 0.85);
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error('Failed to encode WebP banner.'));
+              return;
+            }
+            resolve({ blob, previewUrl, usedMode: effectiveMode });
+          },
+          'image/webp',
+          0.88
+        );
+      });
+    }
+
+    async function regenerateBannerPreviews() {
+      const mode = (bannerFitModeSelect?.value || 'smart') as 'smart' | 'cover' | 'contain-ambient';
+      if (!loadedSourceImg && !loadedMobileOverrideImg) return;
+
+      if (bannerResizeStatus) bannerResizeStatus.textContent = 'Resizing...';
+      try {
+        if (loadedSourceImg) {
+          const desktopOut = await renderAutoResizedVariant(loadedSourceImg, 1920, 800, mode, focalX, focalY);
+          desktopResizedBlob = desktopOut.blob;
+          if (bannerDesktopPreview) bannerDesktopPreview.src = desktopOut.previewUrl;
+        }
+
+        const mobileSource = loadedMobileOverrideImg || loadedSourceImg;
+        if (mobileSource) {
+          const mobileOut = await renderAutoResizedVariant(mobileSource, 960, 720, mode, focalX, focalY);
+          mobileResizedBlob = mobileOut.blob;
+          if (bannerMobilePreview) bannerMobilePreview.src = mobileOut.previewUrl;
+        }
+
+        const dKb = desktopResizedBlob ? Math.round(desktopResizedBlob.size / 1024) : null;
+        const mKb = mobileResizedBlob ? Math.round(mobileResizedBlob.size / 1024) : null;
+        if (bannerResizeStatus) {
+          const parts = [];
+          if (dKb !== null) parts.push(`Desktop ${dKb}KB`);
+          if (mKb !== null) parts.push(`Mobile ${mKb}KB`);
+          bannerResizeStatus.textContent = parts.length ? `WebP Ready (${parts.join(' · ')})` : 'Ready';
+        }
+      } catch (err) {
+        if (bannerResizeStatus) bannerResizeStatus.textContent = 'Resize failed';
+        showToast(err instanceof Error ? err.message : 'Auto-resize failed', 'error');
+      }
+    }
+
+    bannerImageInput?.addEventListener('change', async () => {
+      const file = bannerImageInput.files?.[0];
+      if (!file) return;
+      try {
+        loadedSourceImg = await loadImageElement(file);
+        if (bannerSourcePreview) {
+          bannerSourcePreview.src = URL.createObjectURL(file);
+        }
+        bannerFocalWrap?.classList.remove('hidden');
+        if (bannerAltInput && !bannerAltInput.value && bannerTitleInput?.value) {
+          bannerAltInput.value = bannerTitleInput.value;
+        }
+        await regenerateBannerPreviews();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Could not read image.', 'error');
+      }
+    });
+
+    bannerMobileImageInput?.addEventListener('change', async () => {
+      const file = bannerMobileImageInput.files?.[0];
+      if (!file) return;
+      try {
+        loadedMobileOverrideImg = await loadImageElement(file);
+        await regenerateBannerPreviews();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Could not read mobile image.', 'error');
+      }
+    });
+
+    bannerFitModeSelect?.addEventListener('change', () => {
+      regenerateBannerPreviews();
+    });
+
+    bannerSourceBox?.addEventListener('click', (e) => {
+      if (!bannerSourcePreview) return;
+      const rect = bannerSourcePreview.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      focalX = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      focalY = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      if (bannerFocalDot) {
+        bannerFocalDot.style.left = `${(focalX * 100).toFixed(1)}%`;
+        bannerFocalDot.style.top = `${(focalY * 100).toFixed(1)}%`;
+      }
+      if (bannerFocalReadout) {
+        bannerFocalReadout.textContent = `${Math.round(focalX * 100)}%, ${Math.round(focalY * 100)}%`;
+      }
+      regenerateBannerPreviews();
+    });
+
+    function resetBannerForm() {
+      if (!bannerForm) return;
+      bannerForm.reset();
+      loadedSourceImg = null;
+      loadedMobileOverrideImg = null;
+      desktopResizedBlob = null;
+      mobileResizedBlob = null;
+      focalX = 0.5;
+      focalY = 0.5;
+      if (editingBannerIdInput) editingBannerIdInput.value = '';
+      if (existingBannerDesktopRef) existingBannerDesktopRef.value = '';
+      if (existingBannerMobileRef) existingBannerMobileRef.value = '';
+      if (bannerDesktopPreview) bannerDesktopPreview.src = '/assets/banners/hero-placeholder.svg';
+      if (bannerMobilePreview) bannerMobilePreview.src = '/assets/banners/hero-placeholder.svg';
+      if (bannerOrderInput) bannerOrderInput.value = String(banners.length + 1);
+      if (bannerPublishedCheckbox) bannerPublishedCheckbox.checked = true;
+      bannerFocalWrap?.classList.add('hidden');
+      if (bannerFocalDot) {
+        bannerFocalDot.style.left = '50%';
+        bannerFocalDot.style.top = '50%';
+      }
+      if (bannerFocalReadout) bannerFocalReadout.textContent = '50%, 50%';
+      if (bannerResizeStatus) bannerResizeStatus.textContent = 'Ready';
+      if (bannerFormHeading) bannerFormHeading.textContent = 'Add Hero Banner';
+      if (btnSaveBanner) btnSaveBanner.textContent = 'Save & Upload Banner';
+      btnResetBanner?.classList.add('hidden');
+    }
+
+    btnResetBanner?.addEventListener('click', () => resetBannerForm());
+    btnRefreshBanners?.addEventListener('click', () => loadData());
+
+    function renderBanners() {
+      if (!bannersList || !bannersCount) return;
+      bannersCount.textContent = `${banners.length} hero banner${banners.length === 1 ? '' : 's'} stored in Sanity`;
+
+      if (banners.length === 0) {
+        bannersList.innerHTML =
+          '<p class="py-12 text-center text-sm text-brand-500">No custom hero banners in Sanity yet. Built-in brand banners will show after the truck animation until you upload your own here.</p>';
+        return;
+      }
+
+      bannersList.innerHTML = '';
+      banners.forEach((b) => {
+        const card = document.createElement('div');
+        card.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-brand-200 p-4 hover:border-brand-300 transition-colors';
+        const dThumb = b.desktopImageUrl ? `${b.desktopImageUrl}?w=320&h=133&fit=crop&auto=format` : '/assets/banners/hero-placeholder.svg';
+        const mThumb = b.mobileImageUrl
+          ? `${b.mobileImageUrl}?w=120&h=90&fit=crop&auto=format`
+          : b.desktopImageUrl
+            ? `${b.desktopImageUrl}?w=120&h=90&fit=crop&auto=format`
+            : '/assets/banners/hero-placeholder.svg';
+        const published = b.isPublished !== false;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <img src="${dThumb}" alt="${(b.title || '').replace(/"/g, '&quot;')}" class="h-12 w-24 rounded-lg border border-brand-100 bg-brand-50 object-cover" title="Desktop preview (12:5)" />
+              <img src="${mThumb}" alt="Mobile preview" class="h-12 w-14 rounded-lg border border-brand-100 bg-brand-50 object-cover" title="Mobile preview (4:3)" />
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700">#${b.displayOrder ?? 1}</span>
+                <h3 class="font-semibold text-sm text-brand-950 truncate">${b.title}</h3>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                  published ? 'bg-green-100 text-green-800' : 'bg-brand-100 text-brand-600'
+                }">
+                  ${published ? 'Published' : 'Draft'}
+                </span>
+              </div>
+              <p class="text-xs text-brand-500 mt-0.5 truncate">
+                Fit mode: ${b.fitMode || 'smart'} · Desktop 12:5 &amp; Mobile 4:3
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <button type="button" data-action="edit-banner" class="rounded-full border border-brand-300 bg-white px-3 py-1 text-xs font-semibold text-brand-800 hover:bg-brand-50">Edit</button>
+            <button type="button" data-action="toggle-banner" class="rounded-full border border-brand-300 bg-white px-3 py-1 text-xs font-semibold text-brand-800 hover:bg-brand-50">
+              ${published ? 'Unpublish' : 'Publish'}
+            </button>
+            <button type="button" data-action="delete-banner" class="rounded-full border border-red-200 bg-white px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>
+          </div>
+        `;
+
+        card.querySelector('[data-action="edit-banner"]')?.addEventListener('click', () => populateBannerForEdit(b));
+        card.querySelector('[data-action="toggle-banner"]')?.addEventListener('click', () => toggleBannerPublish(b));
+        card.querySelector('[data-action="delete-banner"]')?.addEventListener('click', () => deleteBanner(b));
+        bannersList.appendChild(card);
+      });
+    }
+
+    function populateBannerForEdit(b: AdminBanner) {
+      loadedSourceImg = null;
+      loadedMobileOverrideImg = null;
+      desktopResizedBlob = null;
+      mobileResizedBlob = null;
+      focalX = b.desktopImage?.hotspot?.x ?? 0.5;
+      focalY = b.desktopImage?.hotspot?.y ?? 0.5;
+
+      if (editingBannerIdInput) editingBannerIdInput.value = b._id;
+      if (existingBannerDesktopRef) existingBannerDesktopRef.value = b.desktopImage?.asset?._ref || '';
+      if (existingBannerMobileRef) existingBannerMobileRef.value = b.mobileImage?.asset?._ref || '';
+      if (bannerTitleInput) bannerTitleInput.value = b.title || '';
+      if (bannerImageInput) bannerImageInput.value = '';
+      if (bannerMobileImageInput) bannerMobileImageInput.value = '';
+      if (bannerFitModeSelect) bannerFitModeSelect.value = b.fitMode || 'smart';
+      if (bannerDesktopPreview) {
+        bannerDesktopPreview.src = b.desktopImageUrl ? `${b.desktopImageUrl}?w=960&h=400&fit=crop&auto=format` : '/assets/banners/hero-placeholder.svg';
+      }
+      if (bannerMobilePreview) {
+        bannerMobilePreview.src = b.mobileImageUrl
+          ? `${b.mobileImageUrl}?w=480&h=360&fit=crop&auto=format`
+          : b.desktopImageUrl
+            ? `${b.desktopImageUrl}?w=480&h=360&fit=crop&auto=format`
+            : '/assets/banners/hero-placeholder.svg';
+      }
+      if (bannerAltInput) bannerAltInput.value = b.imageAlt || b.title || '';
+      if (bannerOrderInput) bannerOrderInput.value = String(b.displayOrder ?? 1);
+      if (bannerPublishedCheckbox) bannerPublishedCheckbox.checked = b.isPublished !== false;
+      bannerFocalWrap?.classList.add('hidden');
+      if (bannerResizeStatus) bannerResizeStatus.textContent = 'Using existing uploaded images';
+      if (bannerFormHeading) bannerFormHeading.textContent = `Editing: ${b.title}`;
+      if (btnSaveBanner) btnSaveBanner.textContent = 'Update Banner';
+      btnResetBanner?.classList.remove('hidden');
+      bannerForm?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function toggleBannerPublish(b: AdminBanner) {
+      const next = b.isPublished === false;
+      try {
+        await apiCall('toggleBannerPublish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: b._id, isPublished: next }),
+        });
+        showToast(`Banner "${b.title}" is now ${next ? 'published' : 'set to draft'}.`, 'success');
+        await loadData();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Update failed', 'error');
+      }
+    }
+
+    async function deleteBanner(b: AdminBanner) {
+      if (!window.confirm(`Delete banner "${b.title}" permanently from Sanity?`)) return;
+      try {
+        await apiCall('deleteBanner', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: b._id }),
+        });
+        showToast(`Deleted banner "${b.title}".`, 'success');
+        if (editingBannerIdInput?.value === b._id) resetBannerForm();
+        await loadData();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Delete failed', 'error');
+      }
+    }
+
+    bannerForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!btnSaveBanner) return;
+
+      const title = bannerTitleInput?.value.trim() || '';
+      if (!title) {
+        showToast('Please enter a banner title.', 'error');
+        return;
+      }
+
+      let desktopRef = existingBannerDesktopRef?.value || '';
+      let mobileRef = existingBannerMobileRef?.value || '';
+
+      if (!desktopRef && !desktopResizedBlob) {
+        showToast('Please select a banner image to upload.', 'error');
+        return;
+      }
+
+      btnSaveBanner.disabled = true;
+      const originalText = btnSaveBanner.textContent || 'Save';
+      btnSaveBanner.textContent = 'Uploading Desktop & Mobile Banners...';
+
+      try {
+        const slugPart = slugify(title) || 'banner';
+        const uploadTasks: Promise<void>[] = [];
+
+        if (desktopResizedBlob) {
+          const fd = new FormData();
+          fd.append('file', new File([desktopResizedBlob], `${slugPart}-desktop-1920x800.webp`, { type: 'image/webp' }));
+          uploadTasks.push(
+            apiCall<{ assetId?: string }>('upload', { method: 'POST', body: fd }).then((res) => {
+              if (res.assetId) desktopRef = res.assetId;
+            })
+          );
+        }
+
+        if (mobileResizedBlob) {
+          const fd = new FormData();
+          fd.append('file', new File([mobileResizedBlob], `${slugPart}-mobile-960x720.webp`, { type: 'image/webp' }));
+          uploadTasks.push(
+            apiCall<{ assetId?: string }>('upload', { method: 'POST', body: fd }).then((res) => {
+              if (res.assetId) mobileRef = res.assetId;
+            })
+          );
+        }
+
+        await Promise.all(uploadTasks);
+
+        const hotspot = { _type: 'sanity.imageHotspot', x: focalX, y: focalY, width: 0.5, height: 0.5 };
+
+        const payload: Record<string, unknown> = {
+          title,
+          imageAlt: bannerAltInput?.value.trim() || title,
+          fitMode: bannerFitModeSelect?.value || 'smart',
+          displayOrder: Math.max(1, Number(bannerOrderInput?.value || 1)),
+          isPublished: Boolean(bannerPublishedCheckbox?.checked),
+          showOverlayText: false,
+          desktopImage: {
+            _type: 'image',
+            asset: { _type: 'reference', _ref: desktopRef },
+            hotspot,
+          },
+          ...(mobileRef
+            ? {
+                mobileImage: {
+                  _type: 'image',
+                  asset: { _type: 'reference', _ref: mobileRef },
+                  hotspot,
+                },
+              }
+            : {}),
+        };
+
+        const editingId = editingBannerIdInput?.value;
+        await apiCall('saveBanner', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ editingId: editingId || undefined, payload }),
+        });
+
+        showToast(editingId ? `Updated banner "${title}" in Sanity!` : `Uploaded banner "${title}" (Desktop & Mobile) to Sanity!`, 'success');
+        resetBannerForm();
+        await loadData();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Failed to save banner.', 'error');
+      } finally {
+        btnSaveBanner.disabled = false;
+        btnSaveBanner.textContent = originalText;
+      }
+    });
+
     // Check active session on page load
     apiCall<{ authenticated: boolean; email?: string }>('session')
       .then((res) => {
@@ -1403,6 +2087,7 @@ import '@/styles/global.css';
           showDashboardView(res.email);
           resetForm();
           resetBlogForm();
+          resetBannerForm();
           loadData();
         }
       })

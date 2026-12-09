@@ -118,7 +118,7 @@ const aboutStructuredData: Record<string, unknown>[] = [
               class="w-32 h-32 rounded-2xl object-fill border border-brand-200/80 bg-white flex-shrink-0"
             />
             <div class="text-center sm:text-left">
-              <h2 class="text-xl font-bold text-brand-950">Jabir T</h2>
+              <h2 class="text-xl font-medium text-brand-950">Jabir T</h2>
               <p class="text-sm font-semibold text-brand-700 mt-0.5">Founder, Epso Marketing</p>
               <p class="text-sm text-brand-600 mt-0.5">Elected Member, Ponmala Grama Panchayat</p>
               <p class="text-sm text-brand-600 mt-3 leading-relaxed">
@@ -129,7 +129,7 @@ const aboutStructuredData: Record<string, unknown>[] = [
 
           <!-- Company Info Card -->
           <div class="glass-panel p-6 sm:p-8">
-            <h2 class="mb-4 text-xl font-bold text-brand-900">Company information</h2>
+            <h2 class="mb-4 text-xl font-medium text-brand-900">Company information</h2>
             <div class="space-y-3 text-sm text-brand-700">
               <p class="flex items-start gap-2.5">
                 <PhosphorIcon name="buildings" size={18} class="text-amber-700 flex-shrink-0 mt-0.5" />
@@ -166,11 +166,11 @@ const aboutStructuredData: Record<string, unknown>[] = [
 
           <!-- AEO FAQ Section -->
           <section aria-labelledby="about-faq-heading" class="pt-4">
-            <h2 id="about-faq-heading" class="mb-4 text-xl font-bold text-brand-900">Frequently asked questions</h2>
+            <h2 id="about-faq-heading" class="mb-4 text-xl font-medium text-brand-900">Frequently asked questions</h2>
             <div class="space-y-3">
               {faqs.map((faq) => (
                 <div class="glass-panel p-5">
-                  <h3 class="text-base font-bold text-brand-900">{faq.question}</h3>
+                  <h3 class="text-base font-medium text-brand-900">{faq.question}</h3>
                   <p class="mt-1.5 text-sm text-brand-600 leading-relaxed">{faq.answer}</p>
                 </div>
               ))}

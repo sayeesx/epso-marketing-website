@@ -10,18 +10,19 @@ interface Props {
 const { products, emptyMessage = 'No products found.' } = Astro.props;
 ---
 {products.length > 0 ? (
-  <div class="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+  <div class="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4 xl:grid-cols-5">
     {products.map((product) => (
       <ProductCard product={product} />
     ))}
   </div>
 ) : (
   <div class="py-16 text-center">
-    <div class="mb-3 flex justify-center text-brand-400" aria-hidden="true">
-      <PhosphorIcon name="package" size={48} />
+    <div class="mb-3 flex justify-center text-neutral-400" aria-hidden="true">
+      <PhosphorIcon name="package" size={44} />
     </div>
-    <p class="text-brand-500">{emptyMessage}</p>
-    <a href="/products/" class="btn-secondary mt-4 inline-block">View all products</a>
+    <p class="text-sm text-neutral-500">{emptyMessage}</p>
+    <a href="/products/" class="mt-4 inline-block text-xs font-medium text-neutral-900 border-b-[1.5px] border-[#8b1e24] pb-0.5 hover:text-[#8b1e24]">
+      View all products
+    </a>
   </div>
 )}
-

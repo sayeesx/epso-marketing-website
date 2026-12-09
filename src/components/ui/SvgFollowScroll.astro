@@ -1,0 +1,246 @@
+---
+// Real multi-layered silk ribbon scroll-follow vector stroke.
+// - Starts off-screen (hidden start cap, never visible).
+// - Spans continuously from #what-we-make -> behind #about-epso-section -> behind #why-epso cards -> completely past the bottom of #site-footer.
+// - 3-layer silk ribbon geometry (ambient shadow + wide theme-gradient body + satin sheen highlight).
+---
+<div
+  id="epso-scroll-stroke-wrap"
+  class="pointer-events-none absolute inset-x-0 z-[2] overflow-hidden"
+  style="top: 0; height: 0;"
+  aria-hidden="true"
+>
+  <svg
+    id="epso-scroll-stroke-svg"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    class="block w-full h-full"
+  >
+    <defs>
+      <linearGradient id="epso-ribbon-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000">
+        <stop id="ribbon-stop-1" offset="0%" stop-color="#eb8d35" stop-opacity="0.48" />
+        <stop id="ribbon-stop-2" offset="42%" stop-color="#eb8d35" stop-opacity="0.44" />
+        <stop id="ribbon-stop-3" offset="52%" stop-color="#cadab6" stop-opacity="0.58" />
+        <stop id="ribbon-stop-4" offset="80%" stop-color="#cadab6" stop-opacity="0.54" />
+        <stop id="ribbon-stop-5" offset="87%" stop-color="#a8b0ac" stop-opacity="0.42" />
+        <stop id="ribbon-stop-6" offset="100%" stop-color="#9ca3af" stop-opacity="0.38" />
+      </linearGradient>
+
+      <linearGradient id="epso-ribbon-sheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52" />
+        <stop offset="65%" stop-color="#ffffff" stop-opacity="0.36" />
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.24" />
+      </linearGradient>
+    </defs>
+
+    <!-- Layer 1: Soft ambient ribbon drop shadow -->
+    <path
+      id="epso-ribbon-shadow"
+      d=""
+      stroke="rgba(15, 20, 18, 0.08)"
+      stroke-width="30"
+      stroke-linecap="butt"
+      stroke-linejoin="round"
+      transform="translate(0, 7)"
+    />
+
+    <!-- Layer 2: Main satin ribbon body (theme-matched vertical gradient) -->
+    <path
+      id="epso-ribbon-body"
+      d=""
+      stroke="url(#epso-ribbon-grad)"
+      stroke-width="24"
+      stroke-linecap="butt"
+      stroke-linejoin="round"
+    />
+
+    <!-- Layer 3: Inner silk specular highlight edge -->
+    <path
+      id="epso-ribbon-highlight"
+      d=""
+      stroke="url(#epso-ribbon-sheen)"
+      stroke-width="4"
+      stroke-linecap="butt"
+      stroke-linejoin="round"
+      transform="translate(0, -4)"
+    />
+  </svg>
+</div>
+
+<script>
+  function initFullPageSilkRibbon() {
+    const wrap = document.getElementById('epso-scroll-stroke-wrap');
+    const svg = document.getElementById('epso-scroll-stroke-svg');
+    const shadowPath = document.getElementById('epso-ribbon-shadow') as SVGPathElement | null;
+    const bodyPath = document.getElementById('epso-ribbon-body') as SVGPathElement | null;
+    const sheenPath = document.getElementById('epso-ribbon-highlight') as SVGPathElement | null;
+    const grad = document.getElementById('epso-ribbon-grad');
+    const sheenGrad = document.getElementById('epso-ribbon-sheen');
+    const startSection = document.getElementById('what-we-make');
+    const whySection = document.getElementById('why-epso');
+    const footerSection = document.getElementById('site-footer');
+
+    if (!wrap || !svg || !shadowPath || !bodyPath || !sheenPath || !grad || !sheenGrad || !startSection) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stop2 = document.getElementById('ribbon-stop-2');
+    const stop3 = document.getElementById('ribbon-stop-3');
+    const stop4 = document.getElementById('ribbon-stop-4');
+    const stop5 = document.getElementById('ribbon-stop-5');
+
+    const paths = [shadowPath, bodyPath, sheenPath];
+    let totalLen = 0;
+    let startDocY = 0;
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let rafId = 0;
+
+    function clamp01(v: number) {
+      return Math.min(Math.max(v, 0), 1);
+    }
+
+    function applyDashOffset(progress: number) {
+      if (!totalLen) return;
+      const offset = (totalLen * (1 - progress)).toFixed(1);
+      for (let i = 0; i < paths.length; i++) {
+        paths[i].style.strokeDashoffset = offset;
+      }
+    }
+
+    function buildRibbonGeometry() {
+      const parent = wrap!.offsetParent as HTMLElement | null;
+      const parentTop = parent ? parent.getBoundingClientRect().top + window.scrollY : 0;
+      startDocY = startSection!.getBoundingClientRect().top + window.scrollY;
+      const endTarget = footerSection || whySection || startSection!;
+      const endBottom = Math.max(
+        endTarget.getBoundingClientRect().bottom + window.scrollY,
+        document.documentElement.scrollHeight
+      );
+
+      const W = Math.max(window.innerWidth || document.documentElement.clientWidth || 1280, 320);
+      const H = Math.max(Math.round(endBottom - startDocY), 800);
+
+      wrap!.style.top = `${Math.round(startDocY - parentTop)}px`;
+      wrap!.style.height = `${H}px`;
+
+      svg!.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg!.setAttribute('width', String(W));
+      svg!.setAttribute('height', String(H));
+
+      // Real silk ribbon widths scaled accurately for mobile, tablet, and desktop
+      const ribbonW = W < 640 ? 14 : W < 1024 ? 20 : 26;
+      shadowPath!.setAttribute('stroke-width', String(ribbonW + 8));
+      bodyPath!.setAttribute('stroke-width', String(ribbonW));
+      sheenPath!.setAttribute('stroke-width', String(Math.max(2.5, ribbonW * 0.16)));
+
+      // Align vertical gradient stops exactly with WhyEpso & Footer boundaries
+      grad!.setAttribute('y2', String(H));
+      sheenGrad!.setAttribute('y2', String(H));
+      if (whySection && stop2 && stop3 && stop4 && stop5) {
+        const whyTop = whySection.getBoundingClientRect().top + window.scrollY - startDocY;
+        const footerTop = footerSection
+          ? footerSection.getBoundingClientRect().top + window.scrollY - startDocY
+          : H * 0.85;
+
+        const pWhyStart = clamp01(whyTop / H);
+        const pFootStart = clamp01(footerTop / H);
+
+        stop2.setAttribute('offset', `${Math.max(0, (pWhyStart - 0.05) * 100).toFixed(1)}%`);
+        stop3.setAttribute('offset', `${Math.min(100, (pWhyStart + 0.03) * 100).toFixed(1)}%`);
+        stop4.setAttribute('offset', `${Math.max(0, (pFootStart - 0.04) * 100).toFixed(1)}%`);
+        stop5.setAttribute('offset', `${Math.min(100, (pFootStart + 0.02) * 100).toFixed(1)}%`);
+      }
+
+      // Off-screen start (right edge) -> graceful flowing silk ribbon curves -> exits off-screen past the bottom of Footer
+      const x = (r: number) => (W * r).toFixed(1);
+      const y = (r: number) => (H * r).toFixed(1);
+
+      const d = [
+        `M ${(W + 140).toFixed(1)} -70`,
+        `C ${x(0.95)} ${y(0.06)}, ${x(0.30)} ${y(0.10)}, ${x(0.12)} ${y(0.20)}`,
+        `C ${x(-0.04)} ${y(0.29)}, ${x(0.76)} ${y(0.32)}, ${x(0.88)} ${y(0.43)}`,
+        `C ${x(1.00)} ${y(0.54)}, ${x(0.30)} ${y(0.57)}, ${x(0.14)} ${y(0.68)}`,
+        `C ${x(0.00)} ${y(0.77)}, ${x(0.74)} ${y(0.80)}, ${x(0.84)} ${y(0.89)}`,
+        `C ${x(0.92)} ${y(0.95)}, ${x(0.36)} ${y(0.97)}, -140 ${(H + 90).toFixed(1)}`,
+      ].join(' ');
+
+      for (let i = 0; i < paths.length; i++) {
+        paths[i].setAttribute('d', d);
+      }
+
+      totalLen = bodyPath!.getTotalLength();
+      for (let i = 0; i < paths.length; i++) {
+        paths[i].style.strokeDasharray = `${totalLen}`;
+      }
+
+      applyDashOffset(prefersReducedMotion ? 1 : currentProgress);
+    }
+
+    function measureProgress() {
+      const viewH = window.innerHeight || 800;
+      const scrollY = window.scrollY || 0;
+      const maxScroll = Math.max(document.documentElement.scrollHeight - viewH, 1);
+
+      // Start drawing once user scrolls toward What we make; complete 100% by the exact bottom of Footer!
+      const beginScroll = Math.max(0, startDocY - viewH * 0.78);
+      const span = Math.max(maxScroll - beginScroll, 1);
+      targetProgress = clamp01((scrollY - beginScroll) / span);
+    }
+
+    function tick() {
+      const diff = targetProgress - currentProgress;
+      currentProgress += diff * 0.095;
+      applyDashOffset(currentProgress);
+
+      if (Math.abs(diff) > 0.0005) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function onScroll() {
+      measureProgress();
+      if (!prefersReducedMotion && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    buildRibbonGeometry();
+    measureProgress();
+    currentProgress = prefersReducedMotion ? 1 : targetProgress;
+    applyDashOffset(currentProgress);
+
+    let resizeTimer: number | null = null;
+    function scheduleRebuild() {
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        buildRibbonGeometry();
+        onScroll();
+      }, 120);
+    }
+
+    const ro = new ResizeObserver(() => scheduleRebuild());
+    ro.observe(document.body);
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', scheduleRebuild, { passive: true });
+    window.addEventListener(
+      'pagehide',
+      () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+        ro.disconnect();
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', scheduleRebuild);
+      },
+      { once: true }
+    );
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFullPageSilkRibbon);
+  } else {
+    initFullPageSilkRibbon();
+  }
+</script>

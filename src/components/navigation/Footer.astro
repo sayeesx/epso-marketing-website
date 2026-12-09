@@ -1,4 +1,9 @@
 ---
+interface Props {
+  transparentBg?: boolean;
+}
+const { transparentBg = false } = Astro.props;
+
 const currentYear = new Date().getFullYear();
 
 const footerLinks = {
@@ -18,8 +23,8 @@ const footerLinks = {
   ],
 };
 ---
-<footer class="border-t border-neutral-800 bg-black text-white">
-  <div class="container-site py-14">
+<footer id="site-footer" class={`relative z-10 overflow-hidden text-white ${transparentBg ? 'bg-transparent' : 'bg-[#0b0d0c]'}`}>
+  <div class="container-site relative z-10 py-14">
     <div class="grid grid-cols-2 gap-8 lg:grid-cols-4">
       <!-- Brand column -->
       <div class="col-span-2 lg:col-span-1">

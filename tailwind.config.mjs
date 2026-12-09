@@ -57,9 +57,9 @@ export default {
         'glow-orange': '0 0 50px -10px rgba(235, 141, 53, 0.45)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Insanibc', 'system-ui', 'sans-serif'],
-        insanibc: ['Insanibc', 'sans-serif'],
+        sans: ['"Clash Grotesk"', 'system-ui', 'sans-serif'],
+        display: ['"Clash Grotesk"', 'system-ui', 'sans-serif'],
+        insanibc: ['"Clash Grotesk"', 'system-ui', 'sans-serif'],
       },
       spacing: {
         '18': '4.5rem',

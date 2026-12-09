@@ -23,6 +23,9 @@ export default defineConfig({
                   .schemaType('homepageContent')
                   .documentId('homepageContent')
               ),
+            S.listItem()
+              .title('Hero Banners')
+              .child(S.documentTypeList('heroBanner').title('Hero Banners')),
             S.divider(),
             S.listItem()
               .title('Products')
