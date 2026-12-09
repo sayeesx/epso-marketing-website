@@ -133,7 +133,7 @@ const productSchema = {
               {product.category.name}
             </a>
           )}
-          <h1 class="mb-3 text-2xl sm:text-3xl font-bold text-brand-900 tracking-tight">{product.name}</h1>
+          <h1 class="mb-3 text-2xl sm:text-3xl font-medium text-brand-900 tracking-tight">{product.name}</h1>
           {product.shortDescription && (
             <p class="mb-6 text-base sm:text-lg text-brand-600 leading-relaxed">{product.shortDescription}</p>
           )}
@@ -141,7 +141,7 @@ const productSchema = {
           <!-- Packaging sizes -->
           {product.packagingSizes && product.packagingSizes.length > 0 && (
             <div class="mb-6">
-              <h2 class="mb-2 text-xs font-bold uppercase tracking-wider text-brand-700">
+              <h2 class="mb-2 text-xs font-medium uppercase tracking-wider text-brand-700">
                 Available sizes
               </h2>
               <div class="flex flex-wrap gap-2">
@@ -157,7 +157,7 @@ const productSchema = {
           <!-- Features -->
           {product.features && product.features.length > 0 && (
             <div class="mb-6">
-              <h2 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-brand-700">
+              <h2 class="mb-2.5 text-xs font-medium uppercase tracking-wider text-brand-700">
                 Features
               </h2>
               <ul class="flex flex-col gap-2">

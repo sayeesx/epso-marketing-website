@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/seo/Breadcrumbs.astro';
+import AnimatedBorder from '../components/ui/AnimatedBorder.astro';
 
 const breadcrumbs = [
   { label: 'Home', href: '/' },
@@ -14,21 +15,26 @@ const breadcrumbs = [
   <div class="section-pad">
     <div class="container-site mx-auto max-w-3xl">
       <Breadcrumbs items={breadcrumbs} />
-      <h1 class="mb-6 text-brand-800">Quality and standards</h1>
+      <p class="text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-[#eb8d35] mb-2">
+        QUALITY, CARE, AND EVERYDAY VALUE
+      </p>
+      <h1 class="mb-6 text-brand-950">Quality and standards</h1>
 
       <div class="space-y-6 text-brand-700 leading-relaxed">
-        <p class="text-lg text-brand-900">
-          At Epso, we care about the consistency and reliability of every product we supply from Cherukulamba, Malappuram district, Kerala.
-        </p>
+        <div class="rounded-3xl bg-[#25362c] p-6 sm:p-8 text-white">
+          <p class="text-base sm:text-lg font-normal leading-relaxed text-[#e6ede7]">
+            At Epso, we care about the consistency and reliability of every product we supply from Cherukulamba, Malappuram district, Kerala.
+          </p>
+        </div>
 
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div class="glass-panel p-6">
+          <div class="rounded-2xl border border-brand-200/80 p-6" style="background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(255,248,240,0.96) 100%);">
             <h2 class="mb-2 text-lg font-medium text-brand-900">Food products</h2>
             <p class="text-sm text-brand-600 leading-relaxed">
               Our Kerala mixtures, tea-time snacks, and biscuits are packed in clean, sealed packs designed to preserve freshness for everyday family use.
             </p>
           </div>
-          <div class="glass-panel p-6">
+          <div class="rounded-2xl border border-brand-200/80 p-6" style="background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(255,248,240,0.96) 100%);">
             <h2 class="mb-2 text-lg font-medium text-brand-900">Home care products</h2>
             <p class="text-sm text-brand-600 leading-relaxed">
               Our dishwashing liquids, floor cleaners, and household cleaning products undergo batch checks and hygienic packing before reaching retailers and homes.
@@ -36,14 +42,21 @@ const breadcrumbs = [
           </div>
         </div>
 
-        <div class="glass-panel p-6">
-          <h2 class="mb-3 font-medium text-brand-900 text-lg">Quality checks &amp; enquiries</h2>
+        <AnimatedBorder
+          color="#eb8d35"
+          duration={6}
+          width={2}
+          class="rounded-3xl shadow-sm bg-brand-200/70"
+          contentClass="p-6 sm:p-7"
+          contentStyle="background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,251,245,0.97) 55%, rgba(253,229,198,0.96) 100%);"
+        >
+          <h2 class="mb-2.5 font-medium text-brand-900 text-lg">Quality checks &amp; enquiries</h2>
           <p class="text-sm text-brand-600 leading-relaxed">
             Every batch supplied through EPSO BAKERY &amp; STATIONERY WHOLESALE is checked before packing and dispatch. For product specifications or wholesale documentation, contact{' '}
-            <a href="mailto:hello@epso.in" class="font-semibold text-brand-900 hover:underline">hello@epso.in</a> or{' '}
-            <a href="mailto:sales@epso.in" class="font-semibold text-brand-900 hover:underline">sales@epso.in</a>.
+            <a href="mailto:hello@epso.in" class="font-medium text-brand-900 hover:underline">hello@epso.in</a> or{' '}
+            <a href="mailto:sales@epso.in" class="font-medium text-brand-900 hover:underline">sales@epso.in</a>.
           </p>
-        </div>
+        </AnimatedBorder>
       </div>
     </div>
   </div>

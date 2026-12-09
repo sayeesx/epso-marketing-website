@@ -20,6 +20,7 @@ interface Props {
   modifiedTime?: string;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
   transparentFooter?: boolean;
+  isHomepage?: boolean;
 }
 
 const {
@@ -35,7 +36,10 @@ const {
   modifiedTime,
   structuredData,
   transparentFooter = false,
+  isHomepage = false,
 } = Astro.props;
+
+const useTransparentFooter = transparentFooter;
 
 const siteUrl = getSiteUrl(Astro.site);
 
@@ -192,10 +196,10 @@ const allStructuredData = [
       Skip to content
     </a>
     <Header />
-    <main id="main-content" class="flex-1">
+    <main id="main-content" class="relative flex-1" data-is-homepage={isHomepage ? 'true' : 'false'}>
       <slot />
     </main>
-    <Footer transparentBg={transparentFooter} />
+    <Footer transparentBg={useTransparentFooter} />
 
     <!-- Global 21st.dev TextGenerateEffect engine (word-by-word blur -> sharp reveal using motion) -->
     <script>

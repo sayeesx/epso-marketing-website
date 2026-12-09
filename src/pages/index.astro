@@ -229,6 +229,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
   imageAlt="Epso Marketing everyday food and home care products from Cherukulamba, Malappuram, Kerala"
   structuredData={homepageStructuredData}
   transparentFooter={true}
+  isHomepage={true}
 >
   <div id="home-hero-parallax" class="relative z-10 will-change-transform">
     <Hero
@@ -329,6 +330,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
       }));
 
       type RGB = [number, number, number];
+      const COL_HERO_WARM: RGB = [255, 248, 238];
       const COL_WHITE: RGB = [255, 255, 255];
       const COL_IVORY: RGB = [250, 247, 242];
       const COL_SAGE: RGB = [116, 126, 119];
@@ -346,8 +348,8 @@ const homepageStructuredData: Record<string, unknown>[] = [
         ];
       }
 
-      let targetRgb: RGB = [...COL_WHITE];
-      let currentRgb: RGB = [...COL_WHITE];
+      let targetRgb: RGB = [...COL_HERO_WARM];
+      let currentRgb: RGB = [...COL_HERO_WARM];
       let targetHeroP = 0;
       let currentHeroP = 0;
       let rafId = 0;
@@ -372,8 +374,17 @@ const homepageStructuredData: Record<string, unknown>[] = [
         }
 
         // 3. Multi-section smooth RGB color blend:
-        //    White -> Warm Ivory (About) -> Matte Sage (WhyEpso) -> Deep Charcoal (Footer)
-        let col: RGB = [...COL_WHITE];
+        //    Warm Hero Cream (#FFF8EE) -> White (What we make) -> Warm Ivory (About) -> Matte Sage (WhyEpso) -> Deep Charcoal (Footer)
+        const whatWeMakeEl = document.getElementById('what-we-make');
+        let col: RGB = [...COL_HERO_WARM];
+
+        if (whatWeMakeEl) {
+          const wRect = whatWeMakeEl.getBoundingClientRect();
+          const wT = clamp01((viewH * 0.95 - wRect.top) / (viewH * 0.55));
+          col = mixRgb(col, COL_WHITE, wT);
+        } else {
+          col = [...COL_WHITE];
+        }
 
         if (aboutSec) {
           const aboutRect = aboutSec.getBoundingClientRect();

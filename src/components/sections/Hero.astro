@@ -25,7 +25,7 @@ const hasBanners = banners.length > 0;
 <section
   id="hero-section"
   class="relative overflow-hidden w-full pb-0 flex flex-col items-center"
-  style="background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 245, 232, 0.7) 45%, rgba(253, 224, 190, 0.35) 72%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, #FFFFFF 0%, #FFFCF8 20%, #FFF1DF 45%, #FDE2C0 68%, #FFF7ED 86%, #FFFFFF 100%);"
+  style="background: radial-gradient(circle at 50% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 245, 232, 0.72) 45%, rgba(253, 224, 190, 0.35) 72%, rgba(255, 248, 238, 0) 100%), linear-gradient(180deg, #FFFFFF 0%, #FFFCF8 22%, #FFF1DF 48%, #FDE2C0 70%, rgba(255, 248, 238, 0.45) 88%, rgba(255, 248, 238, 0) 100%);"
   data-has-banners={hasBanners ? 'true' : 'false'}
 >
   <div id="hero-stage-shell" class="relative w-full overflow-hidden">
@@ -62,10 +62,10 @@ const hasBanners = banners.length > 0;
           style="-webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 60%, rgba(0,0,0,0.86) 72%, rgba(0,0,0,0.52) 84%, rgba(0,0,0,0.16) 94%, transparent 100%); mask-image: linear-gradient(to bottom, #000000 0%, #000000 60%, rgba(0,0,0,0.86) 72%, rgba(0,0,0,0.52) 84%, rgba(0,0,0,0.16) 94%, transparent 100%);"
         />
 
-        <!-- Soft pure-white bottom feather -->
+        <!-- Soft warm-cream bottom feather blending seamlessly into What we make -->
         <div
-          class="pointer-events-none absolute bottom-0 inset-x-0 z-20 h-[24%] sm:h-[22%] md:h-[20%]"
-          style="background: linear-gradient(to top, #ffffff 0%, rgba(255,255,255,0.88) 28%, rgba(255,255,255,0.45) 62%, rgba(255,255,255,0) 100%);"
+          class="pointer-events-none absolute bottom-0 inset-x-0 z-20 h-[26%] sm:h-[24%] md:h-[22%]"
+          style="background: linear-gradient(to top, rgba(255, 248, 238, 0.92) 0%, rgba(255, 248, 238, 0.65) 35%, rgba(255, 248, 238, 0.22) 70%, rgba(255, 248, 238, 0) 100%);"
           aria-hidden="true"
         ></div>
 
@@ -122,11 +122,11 @@ const hasBanners = banners.length > 0;
       </div>
     </div>
 
-    <!-- PHASE 2: PURE FULL-BLEED RESPONSIVE BANNERS (Placed cleanly BELOW the navbar, never behind it) -->
+    <!-- PHASE 2: PURE FULL-BLEED RESPONSIVE BANNERS (Flush directly below navbar, zero gap) -->
     {hasBanners && (
       <div
         id="hero-banner-stage"
-        class="pointer-events-none absolute inset-x-0 top-0 z-20 w-full pt-2 sm:pt-3 opacity-0"
+        class="pointer-events-none absolute inset-x-0 top-0 z-20 w-full opacity-0"
         aria-roledescription="carousel"
         aria-label="Featured Epso banners"
       >
@@ -544,6 +544,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
         setSlideActive(0);
+        window.dispatchEvent(new Event('epso:hero-layout-change'));
 
         // Phase B: Curtains lift away smoothly as first banner de-zooms into frame
         const revealTasks: Promise<unknown>[] = [
@@ -848,11 +849,11 @@ const hasBanners = banners.length > 0;
         float partMask = mix(1.0, smoothstep(0.0, 0.90, centerDist + (1.0 - part) * 0.60 - 0.25), part);
         float scrollLighten = 1.0 - smoothstep(0.15, 0.95, uScroll) * 0.65;
 
-        float alpha = clamp(density * (0.72 + expand * 0.18) * edgeFade * partMask * scrollLighten * uVisibility * 0.72, 0.0, 0.72);
+        float alpha = clamp(density * (0.82 + expand * 0.18) * edgeFade * partMask * scrollLighten * uVisibility * 0.85, 0.0, 0.85);
 
         vec3 sunCrest    = vec3(1.000, 1.000, 1.000);
-        vec3 smokeMid    = vec3(0.968, 0.973, 0.982);
-        vec3 smokeShadow = vec3(0.875, 0.895, 0.925);
+        vec3 smokeMid    = vec3(0.992, 0.976, 0.955);
+        vec3 smokeShadow = vec3(0.945, 0.910, 0.865);
 
         vec3 col = mix(sunCrest, smokeMid, density);
         col = mix(col, smokeShadow, clamp(scatter * 0.75, 0.0, 0.55));
@@ -922,9 +923,9 @@ const hasBanners = banners.length > 0;
       const scrollSpan = Math.max(heroH * 1.05, 220);
       const progress = Math.min(Math.max(smoothScrollY / scrollSpan, 0), 1);
 
-      const fadeIn = smoothstep(0.0, 0.03, progress);
-      const fadeOut = 1 - smoothstep(0.45, 1.0, progress);
-      const vis = (smoothScrollY <= 2 && targetScrollY <= 2) || clampedCutoff <= 1 ? 0 : fadeIn * fadeOut;
+      const fadeIn = smoothstep(0.0, 0.02, progress);
+      const fadeOut = 1 - smoothstep(0.55, 1.0, progress);
+      const vis = (smoothScrollY <= 1 && targetScrollY <= 1) || clampedCutoff <= 1 ? 0 : fadeIn * fadeOut;
 
       if (vis <= 0.005 && (targetScrollY <= 2 || clampedCutoff <= 1 || progress >= 0.995)) {
         uniforms.uVisibility.value = 0;

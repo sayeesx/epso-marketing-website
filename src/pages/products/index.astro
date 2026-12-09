@@ -31,8 +31,8 @@ const breadcrumbs = [
     <div class="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
       <Breadcrumbs items={breadcrumbs} />
 
-      <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-neutral-200/80 pb-5">
-        <h1 class="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900">
+      <div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-brand-200/70 pb-5">
+        <h1 class="text-2xl sm:text-3xl font-medium tracking-tight text-brand-950">
           Products
         </h1>
 
@@ -41,7 +41,7 @@ const breadcrumbs = [
             <a
               href="/products/"
               data-cat-filter="all"
-              class="product-filter-btn rounded-full border border-neutral-900 bg-neutral-900 px-3.5 py-1.5 text-xs font-medium text-white transition-colors"
+              class="product-filter-btn rounded-full border border-[#25362c] bg-[#25362c] px-3.5 py-1.5 text-xs font-medium text-white transition-colors"
             >
               All
             </a>
@@ -51,7 +51,7 @@ const breadcrumbs = [
                 <a
                   href={`/products/?category=${catSlug}`}
                   data-cat-filter={catSlug}
-                  class="product-filter-btn rounded-full border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-medium text-neutral-700 hover:border-neutral-400 hover:text-neutral-950 transition-colors"
+                  class="product-filter-btn rounded-full border border-brand-200/80 bg-white/85 px-3.5 py-1.5 text-xs font-medium text-brand-700 hover:border-[#eb8d35] hover:text-brand-950 transition-colors"
                 >
                   {cat.name}
                 </a>
@@ -83,12 +83,12 @@ const breadcrumbs = [
 
       filterBtns.forEach((btn) => {
         const isMatch = btn.dataset.catFilter === activeCat;
-        btn.classList.toggle('border-neutral-900', isMatch);
-        btn.classList.toggle('bg-neutral-900', isMatch);
+        btn.classList.toggle('border-[#25362c]', isMatch);
+        btn.classList.toggle('bg-[#25362c]', isMatch);
         btn.classList.toggle('text-white', isMatch);
-        btn.classList.toggle('border-neutral-200', !isMatch);
-        btn.classList.toggle('bg-white', !isMatch);
-        btn.classList.toggle('text-neutral-700', !isMatch);
+        btn.classList.toggle('border-brand-200/80', !isMatch);
+        btn.classList.toggle('bg-white/85', !isMatch);
+        btn.classList.toggle('text-brand-700', !isMatch);
       });
     }
   </script>

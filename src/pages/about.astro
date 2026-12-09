@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/seo/Breadcrumbs.astro';
 import PhosphorIcon from '../components/ui/PhosphorIcon.astro';
+import AnimatedBorder from '../components/ui/AnimatedBorder.astro';
 import { getSiteUrl } from '../lib/siteUrl';
 
 const siteUrl = getSiteUrl(Astro.site);
@@ -103,10 +104,14 @@ const aboutStructuredData: Record<string, unknown>[] = [
             Founded by Jabir T, an elected member of the Ponmala Grama Panchayat, our goal is simple — make good products that everyday Indian families can trust and afford.
           </p>
 
-          <!-- Founder Profile Card -->
-          <div
-            class="rounded-2xl border border-brand-200/80 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6"
-            style="background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF5 45%, #FFF1DF 100%);"
+          <!-- Founder Profile Card with AnimatedBorder matching homepage About Epso -->
+          <AnimatedBorder
+            color="#eb8d35"
+            duration={5.5}
+            width={2}
+            class="rounded-3xl shadow-sm bg-brand-200/70"
+            contentClass="p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6"
+            contentStyle="background: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,251,245,0.97) 45%, rgba(255,241,223,0.98) 100%);"
           >
             <img
               src="/jabir-t-founder-epso-marketing-ponmala-grama-panchayat.webp"
@@ -119,13 +124,13 @@ const aboutStructuredData: Record<string, unknown>[] = [
             />
             <div class="text-center sm:text-left">
               <h2 class="text-xl font-medium text-brand-950">Jabir T</h2>
-              <p class="text-sm font-semibold text-brand-700 mt-0.5">Founder, Epso Marketing</p>
+              <p class="text-sm font-medium text-brand-700 mt-0.5">Founder, Epso Marketing</p>
               <p class="text-sm text-brand-600 mt-0.5">Elected Member, Ponmala Grama Panchayat</p>
               <p class="text-sm text-brand-600 mt-3 leading-relaxed">
                 Leading Epso from Cherukulamba, Malappuram district, Kerala to deliver reliable everyday food and home care essentials to homes and retailers.
               </p>
             </div>
-          </div>
+          </AnimatedBorder>
 
           <!-- Company Info Card -->
           <div class="glass-panel p-6 sm:p-8">
