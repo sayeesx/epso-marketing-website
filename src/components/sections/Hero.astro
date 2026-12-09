@@ -557,6 +557,18 @@ const hasBanners = banners.length > 0;
           ).finished,
         ]);
 
+        // Measure current vs target height so the shell pulls up smoothly instead of snapping
+        const heroShell = document.getElementById('hero-stage-shell');
+        const fromHeight = heroShell ? heroShell.getBoundingClientRect().height : 0;
+        const toHeight = bannerStage!.getBoundingClientRect().height;
+        const shouldAnimateHeight = Boolean(
+          heroShell && fromHeight > 0 && toHeight > 0 && Math.abs(fromHeight - toHeight) > 2
+        );
+
+        if (shouldAnimateHeight && heroShell) {
+          heroShell.style.height = `${fromHeight}px`;
+        }
+
         // Swap DOM flow invisibly behind 100% solid silk-cloud veil
         truckStage!.style.position = 'absolute';
         truckStage!.style.inset = '0';
@@ -570,9 +582,8 @@ const hasBanners = banners.length > 0;
         heroSection!.style.background = '#faf8f4';
         heroSection!.dataset.heroMode = 'banners';
         setSlideActive(0);
-        window.dispatchEvent(new Event('epso:hero-layout-change'));
 
-        // Phase B: Curtains lift away smoothly as first banner de-zooms into frame
+        // Phase B: Curtains lift away smoothly as container height pulls up and first banner de-zooms into frame
         const revealTasks: Promise<unknown>[] = [
           animate(
             silk2,
@@ -585,6 +596,16 @@ const hasBanners = banners.length > 0;
             { duration: 0.92, delay: 0.07, ease: [0.22, 1, 0.36, 1] }
           ).finished,
         ];
+
+        if (shouldAnimateHeight && heroShell) {
+          revealTasks.push(
+            animate(
+              heroShell,
+              { height: [`${fromHeight}px`, `${toHeight}px`] },
+              { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
+            ).finished
+          );
+        }
 
         if (firstImg) {
           revealTasks.push(
@@ -600,12 +621,20 @@ const hasBanners = banners.length > 0;
       } catch {
         // Ensure clean final state if interrupted
       } finally {
+        const heroShell = document.getElementById('hero-stage-shell');
+        if (heroShell) {
+          if (typeof heroShell.getAnimations === 'function') {
+            heroShell.getAnimations().forEach((a) => a.cancel());
+          }
+          heroShell.style.height = '';
+        }
         curtainLayer.style.visibility = 'hidden';
         silk1.style.clipPath = 'inset(100% 0% 0% 0%)';
         silk2.style.clipPath = 'inset(100% 0% 0% 0%)';
         if (firstImg) firstImg.style.transform = '';
         activeMode = 'banners';
         isTransitioning = false;
+        window.dispatchEvent(new Event('epso:hero-layout-change'));
         scheduleAutoplay(AUTO_INTERVAL_MS);
       }
     }
@@ -748,19 +777,27 @@ const hasBanners = banners.length > 0;
       }, INTRO_TRUCK_HOLD_MS);
     }
 
-    window.addEventListener(
-      'pagehide',
-      () => {
-        clearAutoplay();
-        if (scrollEndTimer !== null) window.clearTimeout(scrollEndTimer);
-        if (introTimer !== null) window.clearTimeout(introTimer);
-        window.removeEventListener('mouseup', onWindowMouseUp);
-        window.removeEventListener('scroll', onWindowScroll);
-        document.removeEventListener('visibilitychange', onVisibilityChange);
-        observer.disconnect();
-      },
-      { once: true }
-    );
+    window.addEventListener('pagehide', () => {
+      clearAutoplay();
+      if (scrollEndTimer !== null) {
+        window.clearTimeout(scrollEndTimer);
+        scrollEndTimer = null;
+      }
+      if (introTimer !== null) {
+        window.clearTimeout(introTimer);
+        introTimer = null;
+      }
+    });
+
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      isUserScrolling = false;
+      if (activeMode === 'banners' && isHeroVisible) {
+        scheduleAutoplay(AUTO_INTERVAL_MS);
+      } else if (activeMode === 'truck' && !isTransitioning && introTimer === null && !prefersReducedMotion) {
+        introTimer = window.setTimeout(() => transitionToBanners(), INTRO_TRUCK_HOLD_MS);
+      }
+    });
   }
 
   // ── Scroll-Only Volumetric Smoke Clouds (Desktop Truck Hero only; pure white smooth scroll on Mobile & AdBanners) ──
@@ -1005,20 +1042,18 @@ const hasBanners = banners.length > 0;
       onScroll();
     }
 
-    window.addEventListener(
-      'pagehide',
-      () => {
-        if (rafId) cancelAnimationFrame(rafId);
-        window.removeEventListener('resize', resize);
-        window.visualViewport?.removeEventListener('resize', resize);
-        window.removeEventListener('scroll', onScroll);
-        window.removeEventListener('touchmove', onScroll);
-        geometry.dispose();
-        material.dispose();
-        renderer.dispose();
-      },
-      { once: true }
-    );
+    window.addEventListener('pagehide', () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    });
+
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      resize();
+      onScroll();
+    });
   }
 
   function bootHero() {

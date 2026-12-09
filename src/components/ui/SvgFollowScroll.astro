@@ -418,18 +418,23 @@ const iconIds = icons.map((icon) => icon.id);
     window.addEventListener('resize', scheduleRebuild, { passive: true });
     window.addEventListener('load', scheduleRebuild, { once: true });
     window.addEventListener('epso:hero-layout-change', scheduleRebuild, { passive: true });
-    window.addEventListener(
-      'pagehide',
-      () => {
-        if (rafId) cancelAnimationFrame(rafId);
-        if (resizeTimer !== null) window.clearTimeout(resizeTimer);
-        ro.disconnect();
-        window.removeEventListener('scroll', onScroll);
-        window.removeEventListener('resize', scheduleRebuild);
-        window.removeEventListener('epso:hero-layout-change', scheduleRebuild);
-      },
-      { once: true }
-    );
+    window.addEventListener('pagehide', () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (resizeTimer !== null) {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = null;
+      }
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      targetScrollY = window.scrollY || 0;
+      smoothScrollY = targetScrollY;
+      buildRibbonGeometry();
+      applyScrollY(smoothScrollY, true);
+    });
   }
 
   if (document.readyState === 'loading') {
