@@ -264,12 +264,12 @@ const homepageStructuredData: Record<string, unknown>[] = [
     <section id="about-epso-section" class="relative z-10 pt-10 pb-6 md:pt-14 md:pb-8 bg-transparent">
       <div class="container-site will-change-transform" data-parallax-speed="0.16">
         <AnimatedBorder
-          color="#d99457"
+          color="#eb8d35"
           duration={5.5}
           width={2}
-          class="mx-auto max-w-4xl rounded-3xl bg-black/[0.06]"
+          class="mx-auto max-w-4xl rounded-3xl shadow-[0_16px_40px_rgba(24,20,16,0.06)] bg-brand-200/60"
           contentClass="grid grid-cols-1 md:grid-cols-12 items-center"
-          contentStyle="background: linear-gradient(135deg, rgba(235,233,227,0.97) 0%, rgba(229,225,216,0.96) 55%, rgba(224,215,201,0.97) 100%);"
+          contentStyle="background: linear-gradient(135deg, rgba(255,253,249,0.98) 0%, rgba(255,249,240,0.97) 55%, rgba(253,238,218,0.98) 100%);"
         >
           <div class="md:col-span-7 px-5 pt-5 pb-2 sm:px-8 sm:pt-6 sm:pb-2 md:p-12 text-center md:text-left">
             <h2 class="section-title !mb-1.5 md:!mb-3 text-xl sm:text-2xl md:text-3xl font-medium">{homepage?.brandIntroTitle || 'About Epso'}</h2>
@@ -341,10 +341,12 @@ const homepageStructuredData: Record<string, unknown>[] = [
       }));
 
       type RGB = [number, number, number];
-      const COL_HERO_WARM: RGB = [242, 236, 226];
-      const COL_WHITE: RGB = [231, 233, 228];
-      const COL_IVORY: RGB = [196, 202, 195];
-      const COL_SAGE: RGB = [116, 126, 119];
+      // Awwwards editorial palette:
+      // Warm Cream Hero (#FFF9F1) -> Alabaster What We Make (#FAF8F4) -> Warm Sand About (#EFE7DA) -> Deep Botanical Sage WhyEpso (#46544B) -> Charcoal Footer (#0B0D0C)
+      const COL_HERO_WARM: RGB = [255, 249, 241];
+      const COL_WHITE: RGB = [250, 248, 244];
+      const COL_IVORY: RGB = [239, 231, 218];
+      const COL_SAGE: RGB = [70, 84, 75];
       const COL_FOOTER: RGB = [11, 13, 12];
 
       function clamp01(v: number) {
@@ -405,21 +407,22 @@ const homepageStructuredData: Record<string, unknown>[] = [
 
         if (aboutSec) {
           const aboutRect = aboutSec.getBoundingClientRect();
-          const aboutT = smooth01((viewH * 0.98 - aboutRect.top) / (viewH * 0.65));
+          // Smoothly warm from Alabaster to Sand-Linen as About Epso enters the lower viewport
+          const aboutT = smooth01((viewH * 0.96 - aboutRect.top) / (viewH * 0.62));
           col = mixRgb(col, COL_IVORY, aboutT);
         }
 
         if (whySec) {
           const whyRect = whySec.getBoundingClientRect();
-          // Pull Sage upward smoothly right after About Epso across a generous smoothstep span (no white fade)
-          const whyT = smooth01((viewH * 1.62 - whyRect.top) / (viewH * 0.72));
+          // Only begin transitioning into Deep Botanical Sage once Why Choose Epso itself enters view (keeps What We Make crisp & readable)
+          const whyT = smooth01((viewH * 0.98 - whyRect.top) / (viewH * 0.62));
           col = mixRgb(col, COL_SAGE, whyT);
         }
 
         if (footerEl) {
           const footRect = footerEl.getBoundingClientRect();
-          // Smoothly melt sage into exact footer charcoal (#0b0d0c) as footer rises into view
-          const footT = smooth01((viewH * 1.04 - footRect.top) / (viewH * 0.58));
+          // Smoothly melt Botanical Sage into exact footer charcoal (#0b0d0c) as footer rises into view
+          const footT = smooth01((viewH * 0.98 - footRect.top) / (viewH * 0.56));
           col = mixRgb(col, COL_FOOTER, footT);
         }
 
@@ -429,10 +432,10 @@ const homepageStructuredData: Record<string, unknown>[] = [
       function render() {
         let maxDelta = 0;
 
-        // Fast responsive RGB lerp applied directly to document.body so Sage locks in before WhyEpso
+        // Smooth responsive RGB lerp applied directly to document.body
         for (let c = 0; c < 3; c++) {
           const diff = targetRgb[c] - currentRgb[c];
-          currentRgb[c] += diff * 0.18;
+          currentRgb[c] += diff * 0.14;
           maxDelta = Math.max(maxDelta, Math.abs(diff));
         }
         const blendedCss = `rgb(${Math.round(currentRgb[0])}, ${Math.round(currentRgb[1])}, ${Math.round(currentRgb[2])})`;

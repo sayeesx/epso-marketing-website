@@ -179,10 +179,10 @@ const hasBanners = banners.length > 0;
                 />
               </picture>
 
-              {/* Smooth bottom feather melting into matte stone-sage What we make canvas */}
+              {/* Smooth bottom feather melting seamlessly into the warm Alabaster What we make canvas */}
               <div
                 class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 sm:h-20"
-                style="background: linear-gradient(to top, #e7e9e4 0%, rgba(231,233,228,0.82) 34%, rgba(231,233,228,0.34) 68%, rgba(231,233,228,0) 100%);"
+                style="background: linear-gradient(to top, #faf8f4 0%, rgba(250,248,244,0.84) 34%, rgba(250,248,244,0.36) 68%, rgba(250,248,244,0) 100%);"
                 aria-hidden="true"
               ></div>
             </article>
@@ -527,7 +527,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.inset = 'auto';
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
-        heroSection!.style.background = '#e7e9e4';
+        heroSection!.style.background = '#faf8f4';
         heroSection!.dataset.heroMode = 'banners';
         activeMode = 'banners';
         isTransitioning = false;
@@ -567,7 +567,7 @@ const hasBanners = banners.length > 0;
         bannerStage!.style.inset = 'auto';
         bannerStage!.style.opacity = '1';
         bannerStage!.classList.remove('pointer-events-none');
-        heroSection!.style.background = '#e7e9e4';
+        heroSection!.style.background = '#faf8f4';
         heroSection!.dataset.heroMode = 'banners';
         setSlideActive(0);
         window.dispatchEvent(new Event('epso:hero-layout-change'));
