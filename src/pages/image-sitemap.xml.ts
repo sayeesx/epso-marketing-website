@@ -77,9 +77,21 @@ export const GET: APIRoute = async ({ site }) => {
           geoLocation: geo,
         },
         {
-          loc: `${siteUrl}/assets/epso_everyday_essentials.webp`,
-          title: 'Epso Everyday Essentials Built for Indian Homes',
-          caption: 'Epso Everyday Essentials - simple products, reliable packs, fair prices',
+          loc: `${siteUrl}/assets/banners/epso-banner-mixtures.webp`,
+          title: 'Epso Crispy Mixtures — Dal, Payyoli & Peanut Mixtures',
+          caption: 'Epso Dal Mixture, Payyoli Mixture, and Peanut Mixture in resealable stand-up pouches',
+          geoLocation: geo,
+        },
+        {
+          loc: `${siteUrl}/assets/banners/epso-banner-homecare.webp`,
+          title: 'Epso Home Care — Liquid Detergents & Floor Cleaners',
+          caption: 'Epso Liquid Detergent Brutt 2 kg & 3 kg, Jasmine Floor Phenol, and Floor Cleaners',
+          geoLocation: geo,
+        },
+        {
+          loc: `${siteUrl}/assets/banners/epso-banner-biscuits.webp`,
+          title: 'Epso Tea-Time Biscuits — Wholesale Jars',
+          caption: 'Dollar Biscuit, Choco King, and Bourbon Cream Biscuits transparent wholesale jars',
           geoLocation: geo,
         },
         {

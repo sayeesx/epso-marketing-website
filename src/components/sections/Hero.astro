@@ -132,13 +132,14 @@ const hasBanners = banners.length > 0;
       >
         <div
           id="hero-banner-viewport"
-          class="group/banner relative mx-auto w-full max-w-[1920px] aspect-[4/3] min-h-[250px] sm:aspect-[16/9] lg:aspect-[12/5] lg:max-h-[76vh] overflow-hidden bg-white select-none touch-pan-y cursor-grab active:cursor-grabbing"
-          style="-webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 76%, rgba(0,0,0,0.86) 86%, rgba(0,0,0,0.45) 94%, transparent 100%); mask-image: linear-gradient(to bottom, #000000 0%, #000000 76%, rgba(0,0,0,0.86) 86%, rgba(0,0,0,0.45) 94%, transparent 100%);"
+          class="group/banner relative mx-auto w-full max-w-[1920px] aspect-[16/9] min-h-[200px] sm:aspect-[16/9] lg:aspect-[16/9] lg:max-h-[76vh] overflow-hidden bg-white select-none touch-pan-y cursor-grab active:cursor-grabbing"
+          style="-webkit-mask-image: linear-gradient(to bottom, #000000 0%, #000000 80%, rgba(0,0,0,0.88) 89%, rgba(0,0,0,0.45) 95%, transparent 100%); mask-image: linear-gradient(to bottom, #000000 0%, #000000 80%, rgba(0,0,0,0.88) 89%, rgba(0,0,0,0.45) 95%, transparent 100%);"
         >
           {banners.map((slide, idx) => (
             <article
               class={`hero-banner-slide absolute inset-0 w-full h-full overflow-hidden bg-white ${idx === 0 ? 'is-active' : ''}`}
               data-slide-index={idx}
+              data-href={slide.ctaHref || ''}
               aria-hidden={idx === 0 ? 'false' : 'true'}
             >
               {slide.fitMode === 'contain-ambient' && (
@@ -645,6 +646,13 @@ const hasBanners = banners.length > 0;
         const dy = (e.changedTouches[0]?.clientY || 0) - touchStartY;
         if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.1) {
           goToSlide(dx < 0 ? currentSlide + 1 : currentSlide - 1, dx < 0 ? 'next' : 'prev', AUTO_INTERVAL_MS);
+        } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+          const href = slides[currentSlide]?.dataset.href;
+          if (href) {
+            window.location.href = href;
+            return;
+          }
+          scheduleAutoplay(AUTO_INTERVAL_MS);
         } else {
           scheduleAutoplay(AUTO_INTERVAL_MS);
         }
@@ -677,6 +685,13 @@ const hasBanners = banners.length > 0;
       const dy = e.clientY - mouseStartY;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.1) {
         goToSlide(dx < 0 ? currentSlide + 1 : currentSlide - 1, dx < 0 ? 'next' : 'prev', AUTO_INTERVAL_MS);
+      } else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+        const href = slides[currentSlide]?.dataset.href;
+        if (href) {
+          window.location.href = href;
+          return;
+        }
+        scheduleAutoplay(AUTO_INTERVAL_MS);
       } else {
         scheduleAutoplay(AUTO_INTERVAL_MS);
       }

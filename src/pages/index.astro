@@ -95,37 +95,40 @@ function resolveHeroBanners(items: HeroBanner[]): HeroBannerSlide[] {
     });
   }
 
-  // Curated fallback banners from verified local brand visuals when Sanity has no banners yet
+  // Amazon & Flipkart-inspired product ad banners generated for Epso's real product range
   return [
     {
-      id: 'default-food-essentials',
-      title: 'Epso Food Range',
-      desktopSrc: '/assets/epso_products.webp',
-      tabletSrc: '/assets/epso_products.webp',
-      mobileSrc: '/assets/epso_products.webp',
-      alt: 'Epso Dal Mixture, Green Peas Mixture, Peanut Mixture, Payyoli Mixture and biscuit jars',
+      id: 'ad-banner-mixtures',
+      title: 'Epso Crispy Mixtures',
+      ctaHref: '/products/?category=food',
+      desktopSrc: '/assets/banners/epso-banner-mixtures.webp',
+      tabletSrc: '/assets/banners/epso-banner-mixtures.webp',
+      mobileSrc: '/assets/banners/epso-banner-mixtures.webp',
+      alt: 'Epso Crispy Mixtures — Dal Mixture, Payyoli Mixture, and Peanut Mixture stand-up pouches',
       fitMode: 'cover',
       showOverlayText: false,
-      focalPoint: '50% 45%',
+      focalPoint: '50% 50%',
     },
     {
-      id: 'default-home-care',
-      title: 'Epso Home Care',
-      desktopSrc: '/assets/epso_products_2.webp',
-      tabletSrc: '/assets/epso_products_2.webp',
-      mobileSrc: '/assets/epso_products_2.webp',
-      alt: 'Epso Liquid Detergent and Floor Cleaner bottles in hygienic packaging',
+      id: 'ad-banner-homecare',
+      title: 'Epso Home Care Range',
+      ctaHref: '/products/?category=home-care',
+      desktopSrc: '/assets/banners/epso-banner-homecare.webp',
+      tabletSrc: '/assets/banners/epso-banner-homecare.webp',
+      mobileSrc: '/assets/banners/epso-banner-homecare.webp',
+      alt: 'Epso Home Care — Liquid Detergent Brutt 2 kg & 3 kg, Jasmine Floor Phenol, and Floor Cleaners',
       fitMode: 'cover',
       showOverlayText: false,
-      focalPoint: '50% 45%',
+      focalPoint: '50% 50%',
     },
     {
-      id: 'default-trusted-quality',
-      title: 'Epso Everyday Essentials',
-      desktopSrc: '/assets/epso_everyday_essentials.webp',
-      tabletSrc: '/assets/epso_everyday_essentials.webp',
-      mobileSrc: '/assets/epso_everyday_essentials.webp',
-      alt: 'Epso Everyday Essentials built for Indian homes',
+      id: 'ad-banner-biscuits',
+      title: 'Crunchy Tea-Time Biscuits',
+      ctaHref: '/products/?category=food',
+      desktopSrc: '/assets/banners/epso-banner-biscuits.webp',
+      tabletSrc: '/assets/banners/epso-banner-biscuits.webp',
+      mobileSrc: '/assets/banners/epso-banner-biscuits.webp',
+      alt: 'Crunchy Tea-Time Biscuits — Dollar Biscuit, Choco King, and Bourbon Cream Biscuits wholesale jars',
       fitMode: 'cover',
       showOverlayText: false,
       focalPoint: '50% 50%',
@@ -258,7 +261,7 @@ const homepageStructuredData: Record<string, unknown>[] = [
     )}
 
     <!-- Brand introduction with AnimatedBorder -->
-    <section id="about-epso-section" class="relative z-10 section-pad bg-transparent">
+    <section id="about-epso-section" class="relative z-10 py-10 md:py-14 bg-transparent">
       <div class="container-site will-change-transform" data-parallax-speed="0.16">
         <AnimatedBorder
           color="#eb8d35"
@@ -403,8 +406,8 @@ const homepageStructuredData: Record<string, unknown>[] = [
 
         if (whySec) {
           const whyRect = whySec.getBoundingClientRect();
-          // Blend into Sage early as Why Choose Epso approaches the viewport so it's full Sage when read
-          const whyT = clamp01((viewH * 1.26 - whyRect.top) / (viewH * 0.48));
+          // Blend into Sage completely before Why Choose Epso enters the viewport (eliminates pale white fade)
+          const whyT = clamp01((viewH * 1.44 - whyRect.top) / (viewH * 0.34));
           col = mixRgb(col, COL_SAGE, whyT);
         }
 
@@ -421,10 +424,10 @@ const homepageStructuredData: Record<string, unknown>[] = [
       function render() {
         let maxDelta = 0;
 
-        // Smooth RGB lerp applied directly to document.body so transparent Footer blends 100% seamlessly
+        // Fast responsive RGB lerp applied directly to document.body so Sage locks in before WhyEpso
         for (let c = 0; c < 3; c++) {
           const diff = targetRgb[c] - currentRgb[c];
-          currentRgb[c] += diff * 0.1;
+          currentRgb[c] += diff * 0.18;
           maxDelta = Math.max(maxDelta, Math.abs(diff));
         }
         const blendedCss = `rgb(${Math.round(currentRgb[0])}, ${Math.round(currentRgb[1])}, ${Math.round(currentRgb[2])})`;
