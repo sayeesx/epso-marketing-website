@@ -403,14 +403,15 @@ const homepageStructuredData: Record<string, unknown>[] = [
 
         if (whySec) {
           const whyRect = whySec.getBoundingClientRect();
-          const whyT = clamp01((viewH * 0.92 - whyRect.top) / (viewH * 0.65));
+          // Blend into Sage early as Why Choose Epso approaches the viewport so it's full Sage when read
+          const whyT = clamp01((viewH * 1.26 - whyRect.top) / (viewH * 0.48));
           col = mixRgb(col, COL_SAGE, whyT);
         }
 
         if (footerEl) {
           const footRect = footerEl.getBoundingClientRect();
           // Smoothly melt sage into exact footer charcoal (#0b0d0c) as footer rises into view
-          const footT = clamp01((viewH * 1.02 - footRect.top) / (viewH * 0.65));
+          const footT = clamp01((viewH * 0.96 - footRect.top) / (viewH * 0.52));
           col = mixRgb(col, COL_FOOTER, footT);
         }
 

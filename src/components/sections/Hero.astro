@@ -169,7 +169,7 @@ const hasBanners = banners.length > 0;
                   alt={slide.alt}
                   width="1920"
                   height="800"
-                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  loading="eager"
                   decoding="async"
                   class={`hero-banner-img h-full w-full pointer-events-none select-none will-change-transform ${
                     slide.fitMode === 'contain-ambient' ? 'object-contain' : 'object-cover'
@@ -310,15 +310,14 @@ const hasBanners = banners.length > 0;
     const prevBtn = document.getElementById('hero-banner-prev');
     const nextBtn = document.getElementById('hero-banner-next');
 
-    const AUTO_INTERVAL_MS = 2000;
-    const POST_SCROLL_HOLD_MS = 4000;
+    const AUTO_INTERVAL_MS = 2200;
+    const POST_SCROLL_HOLD_MS = 2200;
     const INTRO_TRUCK_HOLD_MS = 2000;
 
     let activeMode: 'truck' | 'banners' = 'truck';
     let isTransitioning = false;
     let isSlideAnimating = false;
     let isHeroVisible = true;
-    let isUserHovered = false;
     let isTouchDragging = false;
     let isMouseDragging = false;
     let isUserScrolling = false;
@@ -341,7 +340,6 @@ const hasBanners = banners.length > 0;
         activeMode !== 'banners' ||
         slides.length <= 1 ||
         isSlideAnimating ||
-        isUserHovered ||
         isTouchDragging ||
         isMouseDragging ||
         isUserScrolling ||
@@ -396,7 +394,7 @@ const hasBanners = banners.length > 0;
 
       const outgoing = slides[currentSlide];
       const incoming = slides[normalizedIndex];
-      const incomingImg = incoming.querySelector<HTMLElement>('.hero-banner-img');
+      const incomingImg = incoming.querySelector<HTMLImageElement>('img.hero-banner-img');
 
       if (prefersReducedMotion) {
         setSlideActive(normalizedIndex);
@@ -406,6 +404,17 @@ const hasBanners = banners.length > 0;
       isSlideAnimating = true;
       clearAutoplay();
       updateDots(normalizedIndex);
+
+      if (incomingImg && typeof incomingImg.decode === 'function') {
+        try {
+          await Promise.race([
+            incomingImg.decode(),
+            new Promise((resolve) => window.setTimeout(resolve, 250)),
+          ]);
+        } catch {
+          // Proceed even if decode rejects
+        }
+      }
 
       // Hide every other slide cleanly so only outgoing + incoming participate
       slides.forEach((s, i) => {
@@ -456,12 +465,22 @@ const hasBanners = banners.length > 0;
         // Safely recover if animation is interrupted
       } finally {
         slides.forEach((s) => {
+          if (typeof s.getAnimations === 'function') {
+            s.getAnimations().forEach((a) => a.cancel());
+          }
           s.style.zIndex = '';
           s.style.opacity = '';
           s.style.visibility = '';
           s.style.transform = '';
+          s.style.translate = '';
         });
-        if (incomingImg) incomingImg.style.transform = '';
+        if (incomingImg) {
+          if (typeof incomingImg.getAnimations === 'function') {
+            incomingImg.getAnimations().forEach((a) => a.cancel());
+          }
+          incomingImg.style.transform = '';
+          incomingImg.style.scale = '';
+        }
 
         setSlideActive(normalizedIndex);
         isSlideAnimating = false;
@@ -597,18 +616,10 @@ const hasBanners = banners.length > 0;
     dots.forEach((dot) => {
       dot.addEventListener('click', () => {
         const idx = Number(dot.dataset.dotIndex || 0);
-        goToSlide(idx, idx >= currentSlide ? 'next' : 'prev', AUTO_INTERVAL_MS);
+        const wrapsForward = currentSlide === slides.length - 1 && idx === 0;
+        const dir = wrapsForward || idx >= currentSlide ? 'next' : 'prev';
+        goToSlide(idx, dir, AUTO_INTERVAL_MS);
       });
-    });
-
-    // Desktop hover pause
-    bannerViewport?.addEventListener('mouseenter', () => {
-      isUserHovered = true;
-      clearAutoplay();
-    });
-    bannerViewport?.addEventListener('mouseleave', () => {
-      isUserHovered = false;
-      scheduleAutoplay(AUTO_INTERVAL_MS);
     });
 
     // Touch swipe (mobile & tablet)
@@ -672,10 +683,9 @@ const hasBanners = banners.length > 0;
     };
     window.addEventListener('mouseup', onWindowMouseUp);
 
-    // Scroll-end detection: pause while scrolling, then hold active banner for 4s before resuming 2s auto-carousel
+    // Scroll-end detection: pause while scrolling, then resume continuous auto-carousel loop
     function onWindowScroll() {
       isUserScrolling = true;
-      isUserHovered = false;
       clearAutoplay();
       if (scrollEndTimer !== null) window.clearTimeout(scrollEndTimer);
       scrollEndTimer = window.setTimeout(() => {

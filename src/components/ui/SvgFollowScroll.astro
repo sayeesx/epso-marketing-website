@@ -4,11 +4,11 @@ import path from 'node:path';
 
 // Scroll-revealed icon trail using the 6 minimalist snack & packaging icons from
 // `public/Minimalist Snack and Packaging Icon Set.svg`.
-// - Follows the exact same continuous S-curve from #what-we-make -> behind #about-epso-section ->
-//   behind #why-epso cards -> past the bottom of #site-footer.
-// - Smooth vertical theme gradient synced to scroll/sections:
-//   Orange (#eb8d35) -> Sage (#cadab6) -> Light Grey (#a3a3a3).
-// - Reveals icons one by one along the scroll path (never all at once).
+// - Keeps the default S-curve trail (#what-we-make -> #about-epso-section -> #why-epso -> #site-footer).
+// - Adds an opposite mirrored S-curve trail + progressive deterministic-random scattered icons as you scroll.
+// - Smooth vertical theme gradient: Orange (#eb8d35) -> Sage (#cadab6) -> Light Grey (#a3a3a3).
+// - Strictly synced 1:1 to each icon's document Y position inside the viewport so icons appear
+//   one by one at scroll speed instead of racing ahead.
 
 const svgPath = path.resolve(process.cwd(), 'public/Minimalist Snack and Packaging Icon Set.svg');
 const rawSvg = fs.readFileSync(svgPath, 'utf8');
@@ -21,8 +21,6 @@ interface IconDef {
   transform: string;
 }
 
-// Each icon combines its outer silhouette + interior cutout subpaths with fill-rule="evenodd"
-// so the icons render as pure transparent line-art without white background fills.
 const iconSpecs = [
   { id: 'cookie', ids: [10, 32, 40, 33, 42, 34, 43, 35, 44, 37, 38], cx: 132, cy: 156.5, maxDim: 256 },
   { id: 'twist', ids: [6, 15, 16, 17, 29, 30], cx: 374, cy: 155.5, maxDim: 253 },
@@ -68,10 +66,11 @@ const iconIds = icons.map((icon) => icon.id);
       ))}
     </defs>
 
-    <!-- Invisible S-curve guide path used to sample icon positions along the scroll ribbon -->
+    <!-- Invisible guide paths: default S-curve + opposite mirrored S-curve -->
     <path id="epso-ribbon-guide" d="" fill="none" stroke="none" />
+    <path id="epso-ribbon-guide-opp" d="" fill="none" stroke="none" />
 
-    <!-- Populated dynamically with individual icon instances revealed one by one on scroll -->
+    <!-- Individual icon instances revealed one by one strictly synced to scroll -->
     <g id="epso-icon-trail-layer"></g>
   </svg>
 </div>
@@ -81,12 +80,13 @@ const iconIds = icons.map((icon) => icon.id);
     const wrap = document.getElementById('epso-scroll-stroke-wrap');
     const svg = document.getElementById('epso-scroll-stroke-svg') as SVGSVGElement | null;
     const guidePath = document.getElementById('epso-ribbon-guide') as SVGPathElement | null;
+    const oppGuidePath = document.getElementById('epso-ribbon-guide-opp') as SVGPathElement | null;
     const trailLayer = document.getElementById('epso-icon-trail-layer') as SVGGElement | null;
     const startSection = document.getElementById('what-we-make');
     const whySection = document.getElementById('why-epso');
     const footerSection = document.getElementById('site-footer');
 
-    if (!wrap || !svg || !guidePath || !trailLayer || !startSection) return;
+    if (!wrap || !svg || !guidePath || !oppGuidePath || !trailLayer || !startSection) return;
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const iconIds: string[] = JSON.parse(wrap.dataset.iconIds || '[]');
@@ -104,22 +104,32 @@ const iconIds = icons.map((icon) => icon.id);
       el: SVGGElement;
       x: number;
       y: number;
+      docY: number;
       rot: number;
       baseScale: number;
       baseOpacity: number;
-      startT: number;
-      revealSpan: number;
       lastP: number;
     }
 
     let nodes: IconNode[] = [];
     let startDocY = 0;
-    let targetProgress = 0;
-    let currentProgress = 0;
+    let targetScrollY = window.scrollY || 0;
+    let smoothScrollY = targetScrollY;
     let rafId = 0;
 
     function clamp01(v: number) {
       return Math.min(Math.max(v, 0), 1);
+    }
+
+    // Deterministic PRNG so opposite/random positions stay stable across resizes and frames
+    function createRng(seed: number) {
+      let s = seed >>> 0;
+      return () => {
+        s += 0x6d2b79f5;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
     }
 
     function sampleGradient(t: number, stops: GradientStop[]): { color: string; opacity: number } {
@@ -143,24 +153,32 @@ const iconIds = icons.map((icon) => icon.id);
       };
     }
 
-    function applyScrollProgress(progress: number, force = false) {
+    function applyScrollY(scrollPos: number, force = false) {
+      const viewH = window.innerHeight || 800;
+      const maxScroll = Math.max(document.documentElement.scrollHeight - viewH, 1);
+      const scrollFrac = clamp01(scrollPos / maxScroll);
+
+      // Reveal horizon tracks user's exact viewport position 1:1 (sweeps cleanly to bottom at 100% scroll)
+      const revealLineY = scrollPos + viewH * (0.7 + 0.34 * scrollFrac);
+      const fadeBand = Math.max(150, viewH * 0.24);
+
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
-        const localP = clamp01((progress - node.startT) / node.revealSpan);
-        if (!force && Math.abs(localP - node.lastP) < 0.0015) continue;
+        const localP = prefersReducedMotion ? 1 : clamp01((revealLineY - node.docY) / fadeBand);
+        if (!force && Math.abs(localP - node.lastP) < 0.002) continue;
         node.lastP = localP;
 
         if (localP <= 0.001) {
           node.el.style.opacity = '0';
           node.el.setAttribute(
             'transform',
-            `translate(${node.x.toFixed(1)} ${node.y.toFixed(1)}) rotate(${(node.rot - 14).toFixed(1)}) scale(${(node.baseScale * 0.45).toFixed(4)})`
+            `translate(${node.x.toFixed(1)} ${node.y.toFixed(1)}) rotate(${(node.rot - 14).toFixed(1)}) scale(${(node.baseScale * 0.4).toFixed(4)})`
           );
           continue;
         }
 
         const eased = 1 - Math.pow(1 - localP, 3);
-        const scale = node.baseScale * (0.45 + 0.55 * eased);
+        const scale = node.baseScale * (0.4 + 0.6 * eased);
         const rot = node.rot - 14 * (1 - eased);
         const opacity = node.baseOpacity * eased;
 
@@ -170,6 +188,33 @@ const iconIds = icons.map((icon) => icon.id);
           `translate(${node.x.toFixed(1)} ${node.y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${scale.toFixed(4)})`
         );
       }
+    }
+
+    function sampleCurvePoints(
+      pathEl: SVGPathElement,
+      W: number,
+      H: number,
+      stepPx: number,
+      margin: number,
+      phaseOffset: number,
+      scaleMul: number,
+      opacityMul: number
+    ) {
+      const totalLen = pathEl.getTotalLength();
+      const out: { x: number; y: number; rot: number; scaleMul: number; opacityMul: number }[] = [];
+      for (let dist = stepPx * phaseOffset; dist < totalLen; dist += stepPx) {
+        const pt = pathEl.getPointAtLength(dist);
+        if (pt.x < -margin || pt.x > W + margin || pt.y < 12 || pt.y > H + margin) {
+          continue;
+        }
+        const prev = pathEl.getPointAtLength(Math.max(0, dist - 8));
+        const next = pathEl.getPointAtLength(Math.min(totalLen, dist + 8));
+        const dx = next.x - prev.x;
+        const dy = Math.max(Math.abs(next.y - prev.y), 12);
+        const tilt = Math.max(-22, Math.min(22, (dx / dy) * 10));
+        out.push({ x: pt.x, y: pt.y, rot: tilt, scaleMul, opacityMul });
+      }
+      return out;
     }
 
     function buildRibbonGeometry() {
@@ -189,9 +234,9 @@ const iconIds = icons.map((icon) => icon.id);
       svg!.setAttribute('width', String(W));
       svg!.setAttribute('height', String(H));
 
-      // Section-synced gradient stops matching original ribbon palette:
+      // Section-synced gradient stops:
       // Orange (#eb8d35) -> Sage (#cadab6) -> Light Grey (#a3a3a3)
-      let pWhyStart = 0.47;
+      let pWhyStart = 0.44;
       let pFootStart = 0.84;
       if (whySection) {
         const whyTop = whySection.getBoundingClientRect().top + window.scrollY - startDocY;
@@ -204,9 +249,9 @@ const iconIds = icons.map((icon) => icon.id);
 
       const stops: GradientStop[] = [
         { offset: 0, rgb: [235, 141, 53], opacity: 0.22 },
-        { offset: Math.max(0.01, pWhyStart - 0.05), rgb: [235, 141, 53], opacity: 0.2 },
-        { offset: Math.min(0.98, pWhyStart + 0.03), rgb: [202, 218, 182], opacity: 0.26 },
-        { offset: Math.max(0.02, pFootStart - 0.04), rgb: [202, 218, 182], opacity: 0.24 },
+        { offset: Math.max(0.01, pWhyStart - 0.08), rgb: [235, 141, 53], opacity: 0.2 },
+        { offset: Math.min(0.98, pWhyStart + 0.01), rgb: [202, 218, 182], opacity: 0.25 },
+        { offset: Math.max(0.02, pFootStart - 0.04), rgb: [202, 218, 182], opacity: 0.23 },
         { offset: Math.min(0.99, pFootStart + 0.02), rgb: [163, 163, 163], opacity: 0.2 },
         { offset: 1, rgb: [163, 163, 163], opacity: 0.17 },
       ];
@@ -214,7 +259,8 @@ const iconIds = icons.map((icon) => icon.id);
       const x = (r: number) => (W * r).toFixed(1);
       const y = (r: number) => (H * r).toFixed(1);
 
-      const d = [
+      // 1. Default S-curve ribbon (top-right -> bottom-left)
+      const dMain = [
         `M ${(W + 140).toFixed(1)} -70`,
         `C ${x(0.95)} ${y(0.06)}, ${x(0.30)} ${y(0.10)}, ${x(0.12)} ${y(0.20)}`,
         `C ${x(-0.04)} ${y(0.29)}, ${x(0.76)} ${y(0.32)}, ${x(0.88)} ${y(0.43)}`,
@@ -223,36 +269,80 @@ const iconIds = icons.map((icon) => icon.id);
         `C ${x(0.92)} ${y(0.95)}, ${x(0.36)} ${y(0.97)}, -140 ${(H + 90).toFixed(1)}`,
       ].join(' ');
 
-      guidePath!.setAttribute('d', d);
-      const totalLen = guidePath!.getTotalLength();
+      // 2. Opposite mirrored S-curve ribbon (top-left -> bottom-right)
+      const dOpp = [
+        `M -140 -50`,
+        `C ${x(0.05)} ${y(0.06)}, ${x(0.70)} ${y(0.10)}, ${x(0.88)} ${y(0.20)}`,
+        `C ${x(1.04)} ${y(0.29)}, ${x(0.24)} ${y(0.32)}, ${x(0.12)} ${y(0.43)}`,
+        `C ${x(0.00)} ${y(0.54)}, ${x(0.70)} ${y(0.57)}, ${x(0.86)} ${y(0.68)}`,
+        `C ${x(1.00)} ${y(0.77)}, ${x(0.26)} ${y(0.80)}, ${x(0.16)} ${y(0.89)}`,
+        `C ${x(0.08)} ${y(0.95)}, ${x(0.64)} ${y(0.97)}, ${(W + 140).toFixed(1)} ${(H + 90).toFixed(1)}`,
+      ].join(' ');
 
-      const iconPx = W < 640 ? 28 : W < 1024 ? 36 : 42;
-      const stepPx = W < 640 ? 70 : W < 1024 ? 92 : 108;
-      const margin = iconPx * 0.7;
+      guidePath!.setAttribute('d', dMain);
+      oppGuidePath!.setAttribute('d', dOpp);
 
-      const sampled: { x: number; y: number; rot: number }[] = [];
-      for (let dist = stepPx * 0.5; dist < totalLen; dist += stepPx) {
-        const pt = guidePath!.getPointAtLength(dist);
-        if (pt.x < -margin || pt.x > W + margin || pt.y < -margin || pt.y > H + margin) {
-          continue;
-        }
-        const prev = guidePath!.getPointAtLength(Math.max(0, dist - 8));
-        const next = guidePath!.getPointAtLength(Math.min(totalLen, dist + 8));
-        const dx = next.x - prev.x;
-        const dy = Math.max(Math.abs(next.y - prev.y), 12);
-        // Gentle upright tilt following the curve sweep so packaging & snacks never flip upside down
-        const tilt = Math.max(-22, Math.min(22, (dx / dy) * 10));
-        sampled.push({ x: pt.x, y: pt.y, rot: tilt });
+      const iconPx = W < 640 ? 26 : W < 1024 ? 34 : 40;
+      const stepMain = W < 640 ? 78 : W < 1024 ? 102 : 120;
+      const stepOpp = Math.round(stepMain * 1.18);
+      const margin = iconPx * 0.65;
+
+      const placed: {
+        x: number;
+        y: number;
+        rot: number;
+        scaleMul: number;
+        opacityMul: number;
+        iconOffset: number;
+      }[] = [];
+
+      const mainPts = sampleCurvePoints(guidePath!, W, H, stepMain, margin, 0.5, 1, 1);
+      mainPts.forEach((p, idx) => placed.push({ ...p, iconOffset: idx }));
+
+      const oppPts = sampleCurvePoints(oppGuidePath!, W, H, stepOpp, margin, 0.85, 0.9, 0.82);
+      const minClearanceSq = Math.pow(iconPx * 1.45, 2);
+      oppPts.forEach((p, idx) => {
+        const tooClose = placed.some((q) => {
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          return dx * dx + dy * dy < minClearanceSq;
+        });
+        if (!tooClose) placed.push({ ...p, iconOffset: idx + 3 });
+      });
+
+      // 3. Extra deterministic-random scattered positions that grow denser as you scroll down
+      const rng = createRng(20261209);
+      const extraCount = W < 640 ? 18 : 28;
+      for (let k = 0; k < extraCount; k++) {
+        // Bias progression downward so more icons appear progressively as you scroll further
+        const progressT = Math.pow((k + 0.5) / extraCount, 0.78);
+        const ry = H * (0.08 + progressT * 0.88) + (rng() - 0.5) * 40;
+        const rx = W * (0.05 + rng() * 0.9);
+        const tooClose = placed.some((q) => {
+          const dx = q.x - rx;
+          const dy = q.y - ry;
+          return dx * dx + dy * dy < minClearanceSq;
+        });
+        if (tooClose) continue;
+        placed.push({
+          x: rx,
+          y: clamp01(ry / H) * H,
+          rot: (rng() - 0.5) * 44,
+          scaleMul: 0.76 + rng() * 0.3,
+          opacityMul: 0.72 + rng() * 0.24,
+          iconOffset: Math.floor(rng() * iconIds.length),
+        });
       }
+
+      // Sort strictly top-to-bottom and nudge identical Ys slightly so icons pop in one by one
+      placed.sort((a, b) => a.y - b.y);
 
       const frag = document.createDocumentFragment();
       const nextNodes: IconNode[] = [];
-      const count = sampled.length;
-      const revealSpan = Math.min(0.055, 1.35 / Math.max(count, 1));
 
-      for (let i = 0; i < count; i++) {
-        const item = sampled[i];
-        const iconId = iconIds[i % iconIds.length];
+      for (let i = 0; i < placed.length; i++) {
+        const item = placed[i];
+        const iconId = iconIds[(i + item.iconOffset) % iconIds.length];
         const { color, opacity } = sampleGradient(item.y / H, stops);
 
         const g = document.createElementNS(SVG_NS, 'g');
@@ -264,16 +354,15 @@ const iconIds = icons.map((icon) => icon.id);
         g.appendChild(use);
         frag.appendChild(g);
 
-        const startT = count > 1 ? (i / (count - 1)) * (1 - revealSpan) : 0;
+        const staggerNudge = (i % 3) * 14;
         nextNodes.push({
           el: g,
           x: item.x,
           y: item.y,
+          docY: startDocY + item.y + staggerNudge,
           rot: item.rot,
-          baseScale: iconPx / 100,
-          baseOpacity: opacity,
-          startT,
-          revealSpan,
+          baseScale: (iconPx * item.scaleMul) / 100,
+          baseOpacity: opacity * item.opacityMul,
           lastP: -1,
         });
       }
@@ -282,42 +371,34 @@ const iconIds = icons.map((icon) => icon.id);
       trailLayer!.appendChild(frag);
       nodes = nextNodes;
 
-      applyScrollProgress(prefersReducedMotion ? 1 : currentProgress, true);
-    }
-
-    function measureProgress() {
-      const viewH = window.innerHeight || 800;
-      const scrollY = window.scrollY || 0;
-      const maxScroll = Math.max(document.documentElement.scrollHeight - viewH, 1);
-
-      const beginScroll = Math.max(0, startDocY - viewH * 0.78);
-      const span = Math.max(maxScroll - beginScroll, 1);
-      targetProgress = clamp01((scrollY - beginScroll) / span);
+      applyScrollY(smoothScrollY, true);
     }
 
     function tick() {
-      const diff = targetProgress - currentProgress;
-      currentProgress += diff * 0.095;
-      applyScrollProgress(currentProgress);
+      const diff = targetScrollY - smoothScrollY;
+      smoothScrollY += diff * 0.14;
+      applyScrollY(smoothScrollY);
 
-      if (Math.abs(diff) > 0.0005) {
+      if (Math.abs(diff) > 0.5) {
         rafId = requestAnimationFrame(tick);
       } else {
+        smoothScrollY = targetScrollY;
+        applyScrollY(smoothScrollY);
         rafId = 0;
       }
     }
 
     function onScroll() {
-      measureProgress();
+      targetScrollY = window.scrollY || 0;
       if (!prefersReducedMotion && !rafId) {
         rafId = requestAnimationFrame(tick);
       }
     }
 
     buildRibbonGeometry();
-    measureProgress();
-    currentProgress = prefersReducedMotion ? 1 : targetProgress;
-    applyScrollProgress(currentProgress, true);
+    targetScrollY = window.scrollY || 0;
+    smoothScrollY = targetScrollY;
+    applyScrollY(smoothScrollY, true);
 
     let resizeTimer: number | null = null;
     function scheduleRebuild() {
